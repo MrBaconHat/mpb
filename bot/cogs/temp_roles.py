@@ -20,7 +20,18 @@ class GuildRoleRemoverQueue:
         self.guild = guild
 
         self.queue: asyncio.Queue[tuple[discord.Member, discord.Role]] = asyncio.Queue()
-        self.task = asyncio.create_task(self.__role_remover)
+        self.task: asyncio.Task | None = None
+
+    async def start(self):
+        if self.task is None or self.task.done():
+            self.task = asyncio.create_task(self.__role_remover)
+
+    async def stop(self):
+        if self.task is not None and not self.task.done():
+            self.task.cancel()
+
+            self.task = None
+            
 
     async def __role_remover(self):
         while True:
