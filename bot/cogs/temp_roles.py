@@ -64,6 +64,7 @@ class TempRoles(Module):
             config_table="temp_roles_config",
             state_table="temp_roles_state"
         )
+        self.PROCESSING_LIMIT_UNIX = 180
 
     async def initialize(self):
         await self.bot.db.execute(f"""
@@ -94,9 +95,9 @@ class TempRoles(Module):
         raw_expired_roles = await self.bot.db.execute(f"""
             SELECT *
             FROM {self.STATE_TABLE}
-            WHERE expiry < ?
+            WHERE expiry < ? AND (status = 0 OR status = 1 AND processing_since < ?)
             """,
-            (now,)
+            (now, now - self.PROCESSING_LIMIT_UNIX)
         )
         print(raw_expired_roles)
 
