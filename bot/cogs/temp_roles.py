@@ -25,7 +25,8 @@ class GuildRoleRemoverQueue:
     async def start(self):
         if self.task is None or self.task.done():
             self.task = asyncio.create_task(
-                self.__role_remover()
+                self.__role_remover(),
+                name=f"RoleRemover-{self.guild.id}"
             )
 
     async def stop(self):
