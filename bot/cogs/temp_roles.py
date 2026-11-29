@@ -1,4 +1,5 @@
 import asyncio
+import time
 
 import discord
 from discord import app_commands
@@ -89,7 +90,15 @@ class TempRoles(Module):
 
     @tasks.loop(seconds=60)
     async def temproles_task(self):
-        ...
+        time = time.time()
+        raw_expired_roles = await self.bot.db.execute(f"""
+            SELECT *
+            FROM {self.STATE_TABLE}
+            WHERE expiry < ?
+            """,
+            (time,)
+        )
+        print(raw_expired_roles)
 
     @commands.Cog.listener()
     async def on_ready(self):
