@@ -1,0 +1,53 @@
+import asyncio
+
+import discord
+from discord import app_commands
+from discord.ext import commands, tasks
+
+from bot.core.module import Module
+
+
+class TempRoles(Module):
+    def __init__(self, bot: commands.Bot):
+        super().__init__(
+            bot=bot,
+            module_name="Temporary Roles",
+            description="Assign roles for a specified duration.",
+            internal_name="temp_roles",
+            config_table="temp_roles_config",
+            state_table="temp_roles_state"
+        )
+
+    async def initialize(self):
+        await self.bot.db.execute(f"""
+        CREATE TABLE IF NOT EXISTS {self.STATE_TABLE} (
+            guild_id INT NOT NULL,
+            member_id INT NOT NULL,
+            role_id INT NOT NULL,
+            expiry INT NOT NULL,
+            status INT NOT NULL DEFAULT 0,
+            processing_since INT DEFAULT NULL
+
+            PRIMARY KEY (guild_id, member_id, role_id)
+            INDEX idx_{self.STATE_TABLE} (guild_id, member_id, role_id, expiry)
+        )
+        """)
+
+    async def cog_unload(self):
+        if self.temproles_task.is_running() and not self.temproles_task.is_being_cancelled():
+            self.temproles_task.cancel()
+
+    @tasks.loop(seconds=60)
+    async def temproles_task(self):
+        ...
+
+    @commands.Cog.listener()
+    async def on_ready(self):
+        if not self.temproles_task.is_running():
+            self.temproles_task.start()
+
+    
+
+
+async def setup(bot: commands.Bot):
+    await bot.add_cog(TempRoles(bot))
