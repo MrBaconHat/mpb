@@ -51,7 +51,7 @@ class GuildRoleRemoverQueue:
                 )
 
             finally:
-                await self.queue.task_done()
+                self.queue.task_done()
 
 
 class TempRoles(Module):
