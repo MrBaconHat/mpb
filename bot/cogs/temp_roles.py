@@ -7,6 +7,52 @@ from discord.ext import commands, tasks
 from bot.core.module import Module
 
 
+class GuildRoleRemoverQueue:
+    def __init__(
+        self,
+        module: Module,
+        bot: commands.Bot, 
+        guild: discord.Guild
+    ):
+        self.module = module
+        self.bot = bot
+        self.guild = guild
+
+        self.queue: asyncio.Queue[tuple[discord.Member, discord.Role]] = asyncio.Queue()
+        self.task = asyncio.create_task(self.__role_remover)
+
+    async def __role_remover(self):
+        while True:
+            member, role = await self.queue.get()
+
+            try:
+                if role in member.roles:
+                    await member.remove_roles(role)
+
+                await self.module.delete_state(
+                    self.guild.id,
+                    where={
+                        'member_id': member.id, 
+                        'role_id': role.id
+                    }
+                )
+
+            except asyncio.CancelledError:
+                raise
+
+            except (discord.Forbidden, discord.NotFound):
+                await self.module.delete_state(
+                    self.guild.id,
+                    where={
+                        'member_id': member.id,
+                        'role_id': role.id
+                    }
+                )
+
+            finally:
+                await self.queue.join()
+
+
 class TempRoles(Module):
     def __init__(self, bot: commands.Bot):
         super().__init__(
