@@ -59,7 +59,7 @@ class TempRoles(Module):
         super().__init__(
             bot=bot,
             module_name="Temporary Roles",
-            description="Assign roles for a specified duration.",
+            module_description="Assign roles for a specified duration.",
             internal_name="temp_roles",
             config_table="temp_roles_config",
             state_table="temp_roles_state"
