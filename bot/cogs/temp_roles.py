@@ -20,17 +20,21 @@ class TempRoles(Module):
 
     async def initialize(self):
         await self.bot.db.execute(f"""
-        CREATE TABLE IF NOT EXISTS {self.STATE_TABLE} (
-            guild_id INT NOT NULL,
-            member_id INT NOT NULL,
-            role_id INT NOT NULL,
-            expiry INT NOT NULL,
-            status INT NOT NULL DEFAULT 0,
-            processing_since INT DEFAULT NULL
+            CREATE TABLE IF NOT EXISTS {self.STATE_TABLE} (
+                guild_id BIGINT NOT NULL,
+                member_id BIGINT NOT NULL,
+                role_id BIGINT NOT NULL,
+                expiry BIGINT NOT NULL,
+                status INT NOT NULL DEFAULT 0,
+                processing_since BIGINT DEFAULT NULL,
+                
+                PRIMARY KEY (guild_id, member_id, role_id)
+            )
+        """)
 
-            PRIMARY KEY (guild_id, member_id, role_id)
-            INDEX idx_{self.STATE_TABLE} (guild_id, member_id, role_id, expiry)
-        )
+        await self.bot.db.execute(f"""
+            CREATE INDEX IF NOT EXISTS idx_{self.STATE_TABLE}_expiry
+            ON {self.STATE_TABLE} (status, expiry)
         """)
 
     async def cog_unload(self):
