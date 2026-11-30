@@ -1,5 +1,8 @@
 import asyncio
 import time
+import re
+
+from dateutil.relativedelta import relativedelta
 
 import discord
 from discord import app_commands
@@ -133,7 +136,50 @@ class TempRoles(Module):
         if not self.temproles_task.is_running():
             self.temproles_task.start()
 
-    
+
+    def time_parser(self, duration: str) -> relativedelta | None:
+        pattern = re.compile(r'(\d+)\s*(y|mo|d|h|m|s)', re.IGNORECASE)
+        matches = pattern.findall(duration)
+
+        if not matches:
+            return None
+
+        time_table = {
+            "y": "years",
+            "mo": "months",
+            "d": "days",
+            "h": "hours",
+            "m": "minutes",
+            "s": "seconds"
+        }
+
+        kwargs = {}
+        for time, field in matches:
+            key = time_table[field.lower()]
+            kwargs = kwargs.get(key, 0) + int(time)
+
+        return relativedelta(**kwargs)
+
+    temproles = app_commands.Group(name="temproles", description="Manage Temporary Roles")
+
+    @temproles.command(
+        name="add",
+        description="Assign a temporary role to someone"
+    )
+    async def temproles_add(
+        self, 
+        i: discord.Interaction, 
+        user: discord.User, 
+        role: discord.Role, 
+        duration: str
+    ):
+        duration_unix = self.time_parser(duration)
+        if duration_unix is None:
+            await i.response.send_response(
+                f"Invalid format: {duration}\nPlease enter correct format: (e.g., 1h 30m)",
+                ephemeral=True
+            )
+            return
 
 
 async def setup(bot: commands.Bot):
