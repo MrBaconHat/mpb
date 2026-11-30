@@ -92,7 +92,7 @@ class TempRoles(Module):
             state_table="temp_roles_state"
         )
         self.PROCESSING_LIMIT_UNIX = 180
-        self.MAX_TEMPORARY_ROLES_DURATION = 5256005 # 2 Months
+        self.MAX_TEMPORARY_ROLES_DURATION = relativedelta(months=2)
 
         self.guild_queues: dict = {}
 
@@ -185,7 +185,13 @@ class TempRoles(Module):
             )
             return
 
-        if duration_unix > self.MAX_TEMPORARY_ROLES_DURATION:
+        now = datetime.now(timezone.utc)
+
+        expiry = now + duration_unix
+        max_expiry = now + self.MAX_TEMPORARY_ROLES_DURATION
+        unix_expiry = int(expiry.timestamp())
+
+        if expiry > max_expiry:
             await i.response.send_message(
                 f"Duration limit exceeded. You cannot have duration more than 2 months. Please enter a lower duration.",
                 ephemeral=True
@@ -232,7 +238,7 @@ class TempRoles(Module):
             i.guild.id,
             member_id=user.id,
             role_id=role.id,
-            expiry=duration_unix
+            expiry=unix_expiry
         )
 
         await i.response.send_message(
