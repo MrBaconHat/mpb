@@ -251,6 +251,19 @@ class TempRoles(Module):
             ephemeral=True
         )
 
+    @commands.Cog.listener()
+    async def on_guild_member_update(self, before, after):
+        guild_id = after.guild.id
+        user_id = after.id
+
+        removed_roles = list({r.id for r in before.roles} - {r.id for r in after.roles})
+
+        for r in removed_roles:
+            await self.delete_state(
+                guild_id,
+                where={'member_id': user_id, 'role_id': r}
+            )
+
 
 async def setup(bot: commands.Bot):
     await bot.add_cog(TempRoles(bot))
