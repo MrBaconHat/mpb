@@ -236,7 +236,7 @@ class TempRoles(Module):
         )
 
         await i.response.send_message(
-            f"Added {role.mention} to {user.mention}. expiring <r:{datetime.now(timezone.utc)+duration_unix}:R>",
+            f"Added {role.mention} to {user.mention}. expiring <t:{datetime.now(timezone.utc)+duration_unix}:R>",
             ephemeral=True
         )
 
