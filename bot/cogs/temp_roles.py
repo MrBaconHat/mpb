@@ -91,6 +91,8 @@ class TempRoles(Module):
             state_table="temp_roles_state"
         )
         self.PROCESSING_LIMIT_UNIX = 180
+        self.MAX_TEMPORARY_ROLES_DURATION = 5256005 # 2 Months
+
         self.guild_queues: dict = {}
 
     async def initialize(self):
@@ -177,6 +179,13 @@ class TempRoles(Module):
         if duration_unix is None:
             await i.response.send_response(
                 f"Invalid format: {duration}\nPlease enter correct format: (e.g., 1h 30m)",
+                ephemeral=True
+            )
+            return
+
+        if duration_unix > self.MAX_TEMPORARY_ROLES_DURATION:
+            await i.response.send_message(
+                f"Duration limit exceeded. You cannot have duration more than 2 months. Please enter a lower duration.",
                 ephemeral=True
             )
             return
