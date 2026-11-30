@@ -105,7 +105,7 @@ class TempRoles(Module):
 
     @tasks.loop(seconds=60)
     async def temproles_task(self):
-        now = time.time()
+        now = int(time.time())
         raw_expired_roles = await self.bot.db.execute(f"""
             SELECT *
             FROM {self.STATE_TABLE}
