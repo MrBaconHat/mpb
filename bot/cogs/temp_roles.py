@@ -238,7 +238,6 @@ class TempRoles(Module):
             f"Added {role.mention} to {user.mention}. expiring <r:{datetime.now(timezone.utc)+duration_unix}:R>",
             ephemeral=True
         )
-        return
 
 
 async def setup(bot: commands.Bot):
