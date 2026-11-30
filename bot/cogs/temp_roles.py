@@ -177,8 +177,8 @@ class TempRoles(Module):
         role: discord.Role, 
         duration: str
     ):
-        duration_unix = self.time_parser(duration)
-        if duration_unix is None:
+        parsed_duration = self.time_parser(duration)
+        if parsed_duration is None:
             await i.response.send_message(
                 f"Invalid format: {duration}\nPlease enter correct format: (e.g., 1h 30m)",
                 ephemeral=True
@@ -187,7 +187,7 @@ class TempRoles(Module):
 
         now = datetime.now(timezone.utc)
 
-        expiry = now + duration_unix
+        expiry = now + parsed_duration
         max_expiry = now + self.MAX_TEMPORARY_ROLES_DURATION
         unix_expiry = int(expiry.timestamp())
 
@@ -242,7 +242,7 @@ class TempRoles(Module):
         )
 
         await i.response.send_message(
-            f"Added {role.mention} to {user.mention}. expiring <t:{datetime.now(timezone.utc)+duration_unix}:R>",
+            f"Added {role.mention} to {user.mention}. expiring <t:{datetime.now(timezone.utc)+unix_expiry}:R>",
             ephemeral=True
         )
 
