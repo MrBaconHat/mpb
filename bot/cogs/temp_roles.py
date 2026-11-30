@@ -2,6 +2,7 @@ import asyncio
 import time
 import re
 
+from datetime import datetime, timezone
 from dateutil.relativedelta import relativedelta
 
 import discord
@@ -171,7 +172,7 @@ class TempRoles(Module):
     async def temproles_add(
         self, 
         i: discord.Interaction, 
-        user: discord.User, 
+        user: discord.Member, 
         role: discord.Role, 
         duration: str
     ):
@@ -189,6 +190,55 @@ class TempRoles(Module):
                 ephemeral=True
             )
             return
+
+        bot_member = i.guild.me
+
+        if not bot_member.guild_permissions.manage_roles:
+            await i.response.send_message(
+                "Please make sure i have **Manage Roles** permission.",
+                ephemeral=True
+            )
+            return
+
+        if role >= bot_member.top_role:
+            await i.response.send_message(
+                f"The target role: {role.mention} is higher than me. Please ensure that my bot is above in hierarchy.",
+                ephemeral=True
+            )
+            return
+
+        try:
+            await user.add_roles(
+                role,
+                reason=f"Temporary role assigned by {i.user.name} for {duration}"
+            )
+
+        except discord.NotFound:
+            await i.response.send_message(
+                f"Role {role.mention} not found.",
+                ephemeral=True
+            )
+            return
+
+        except discord.Forbidden:
+            await i.response.send_message(
+                f"I don't have **Manage Roles** permission.",
+                ephemeral=True
+            )
+            return
+
+        await self.insert_state(
+            i.guild.id,
+            member_id=user.id,
+            role_id=role.id,
+            expiry=duration_unix
+        )
+
+        await i.response.send_message(
+            f"Added {role.mention} to {user.mention}. expiring <r:{datetime.now(timezone.utc)+duration_unix}:R>",
+            ephemeral=True
+        )
+        return
 
 
 async def setup(bot: commands.Bot):
