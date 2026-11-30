@@ -129,6 +129,7 @@ class TempRoles(Module):
             SELECT *
             FROM {self.STATE_TABLE}
             WHERE expiry < ? AND (status = 0 OR (status = 1 AND processing_since < ?))
+            LIMIT 100
             """,
             (now, now - self.PROCESSING_LIMIT_UNIX)
         )
