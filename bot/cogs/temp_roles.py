@@ -13,11 +13,13 @@ class GuildRoleRemoverQueue:
         self,
         module: Module,
         bot: commands.Bot, 
-        guild: discord.Guild
+        guild: discord.Guild,
+        timeout_callback
     ):
         self.module = module
         self.bot = bot
         self.guild = guild
+        self.timeout_callback = timeout_callback
 
         self.queue: asyncio.Queue[tuple[discord.Member, discord.Role]] = asyncio.Queue()
         self.task: asyncio.Task | None = None
@@ -38,7 +40,14 @@ class GuildRoleRemoverQueue:
 
     async def __role_remover(self):
         while True:
-            member, role = await self.queue.get()
+            try:
+                member, role = await asyncio.wait_for(
+                    self.queue.get(),
+                    timeout=120
+                )
+            except asyncio.TimeoutError:
+                await self.timeout_callback(self.guild.id)
+                return
 
             try:
                 if role in member.roles:
@@ -79,6 +88,7 @@ class TempRoles(Module):
             state_table="temp_roles_state"
         )
         self.PROCESSING_LIMIT_UNIX = 180
+        self.guild_queues: dict = {}
 
     async def initialize(self):
         await self.bot.db.execute(f"""
@@ -102,6 +112,9 @@ class TempRoles(Module):
     async def cog_unload(self):
         if self.temproles_task.is_running() and not self.temproles_task.is_being_cancelled():
             self.temproles_task.cancel()
+
+    async def on_queue_timeout(self, guild_id: int):
+        self.guild_queues.pop(guild_id, None)
 
     @tasks.loop(seconds=60)
     async def temproles_task(self):
