@@ -50,7 +50,7 @@ class GuildRoleRemoverQueue:
                     timeout=120
                 )
             except asyncio.TimeoutError:
-                await self.timeout_callback(self.guild.id)
+                await self.timeout_callback(self.guild.id, self)
                 return
 
             try:
@@ -119,8 +119,9 @@ class TempRoles(Module):
         if self.temproles_task.is_running() and not self.temproles_task.is_being_cancelled():
             self.temproles_task.cancel()
 
-    async def on_queue_timeout(self, guild_id: int):
-        self.guild_queues.pop(guild_id, None)
+    async def on_queue_timeout(self, guild_id: int, cls_instance):
+        if self.guild_queues.get(guild_id) is cls_instance:
+            self.guild_queues.pop(guild_id, None)
 
     @tasks.loop(seconds=60)
     async def temproles_task(self):
