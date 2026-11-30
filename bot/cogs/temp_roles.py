@@ -160,7 +160,7 @@ class TempRoles(Module):
         kwargs = {}
         for time, field in matches:
             key = time_table[field.lower()]
-            kwargs = kwargs.get(key, 0) + int(time)
+            kwargs[key] = kwargs.get(key, 0) + int(time)
 
         return relativedelta(**kwargs)
 
