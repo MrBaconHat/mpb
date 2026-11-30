@@ -119,6 +119,10 @@ class TempRoles(Module):
         if self.temproles_task.is_running() and not self.temproles_task.is_being_cancelled():
             self.temproles_task.cancel()
 
+        queues = self.guild_queues.values()
+
+        await asyncio.gather(*(queue.stop() for queue in queues))
+
     async def on_queue_timeout(self, guild_id: int, cls_instance):
         if self.guild_queues.get(guild_id) is cls_instance:
             self.guild_queues.pop(guild_id, None)
