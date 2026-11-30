@@ -179,7 +179,7 @@ class TempRoles(Module):
     ):
         duration_unix = self.time_parser(duration)
         if duration_unix is None:
-            await i.response.send_response(
+            await i.response.send_message(
                 f"Invalid format: {duration}\nPlease enter correct format: (e.g., 1h 30m)",
                 ephemeral=True
             )
