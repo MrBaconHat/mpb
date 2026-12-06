@@ -3,7 +3,7 @@ import aiosqlite
 import time
 import re
 
-from datetime import datetime, timezone
+from datetime import datetime, timezone, timedelta
 from dateutil.relativedelta import relativedelta
 
 import discord
@@ -282,6 +282,14 @@ class TempRoles(Module):
             if parsed_duration is None:
                 raise ValueError
 
+            now = datetime.now(timezone.utc)
+            expiry = now + parsed_duration
+
+            min_expiry = now + timedelta(seconds=5)
+            max_expiry = now + self.MAX_TEMPORARY_ROLES_DURATION
+            
+            unix_expiry = int(expiry.timestamp())
+
         except (ValueError, OverflowError):
             await i.response.send_message(
                 f"Invalid format: {duration}\nPlease enter the correct format: (e.g., 1s 2m 3h 4d 5mo 6y)",
@@ -289,13 +297,7 @@ class TempRoles(Module):
             )
             return
 
-        now = datetime.now(timezone.utc)
-
-        expiry = now + parsed_duration
-        max_expiry = now + self.MAX_TEMPORARY_ROLES_DURATION
-        unix_expiry = int(expiry.timestamp())
-
-        if expiry < 5:
+        if expiry < min_expiry:
             await i.response.send_message(
                 f"Minimum durstion limit exceeded. Duration must be more than 5 seconds.",
                 ephemeral=True
