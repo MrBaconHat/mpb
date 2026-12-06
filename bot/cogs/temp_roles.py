@@ -240,13 +240,38 @@ class TempRoles(Module):
         name="add",
         description="Assign a temporary role to someone"
     )
+    @app_commands.checks.has_permissions(manage_roles=True)
+    @app_commands.guild_only()
     async def temproles_add(
         self, 
         i: discord.Interaction, 
         user: discord.Member, 
-        role: discord.Role, 
+        role: discord.Role,
         duration: str
     ):
+        if role >= i.user.top_role:
+            await i.response.send_message(
+                f"The target role is above yours. Please select a role that is below yours.",
+                ephemeral=True
+            )
+            return
+        
+        bot_member = i.guild.me
+
+        if not bot_member.guild_permissions.manage_roles:
+            await i.response.send_message(
+                "Please make sure i have **Manage Roles** permission.",
+                ephemeral=True
+            )
+            return
+
+        if role >= bot_member.top_role:
+            await i.response.send_message(
+                f"The target role: {role.mention} is higher than me. Please ensure that my bot is above in hierarchy.",
+                ephemeral=True
+            )
+            return
+        
         parsed_duration = self.time_parser(duration)
         if parsed_duration is None:
             await i.response.send_message(
@@ -264,22 +289,6 @@ class TempRoles(Module):
         if expiry > max_expiry:
             await i.response.send_message(
                 f"Duration limit exceeded. You cannot have duration more than 2 months. Please enter a lower duration.",
-                ephemeral=True
-            )
-            return
-
-        bot_member = i.guild.me
-
-        if not bot_member.guild_permissions.manage_roles:
-            await i.response.send_message(
-                "Please make sure i have **Manage Roles** permission.",
-                ephemeral=True
-            )
-            return
-
-        if role >= bot_member.top_role:
-            await i.response.send_message(
-                f"The target role: {role.mention} is higher than me. Please ensure that my bot is above in hierarchy.",
                 ephemeral=True
             )
             return
