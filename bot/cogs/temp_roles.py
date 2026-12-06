@@ -295,9 +295,16 @@ class TempRoles(Module):
         max_expiry = now + self.MAX_TEMPORARY_ROLES_DURATION
         unix_expiry = int(expiry.timestamp())
 
+        if expiry < 5:
+            await i.response.send_message(
+                f"Minimum durstion limit exceeded. Duration must be more than 5 seconds.",
+                ephemeral=True
+            )
+            return
+
         if expiry > max_expiry:
             await i.response.send_message(
-                f"Duration limit exceeded. You cannot have duration more than 2 months. Please enter a lower duration.",
+                f"Maximum duration limit exceeded. You cannot have duration more than 2 months. Please enter a lower duration.",
                 ephemeral=True
             )
             return
