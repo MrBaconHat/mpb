@@ -131,7 +131,13 @@ class TempRoles(Module):
     async def temproles_task(self):
         now = int(time.time())
         raw_expired_roles = await self.bot.db.fetch(f"""
-            SELECT *
+            SELECT
+                guild_id,
+                member_id,
+                role_id,
+                expiry,
+                status,
+                processing_since
             FROM {self.STATE_TABLE}
             WHERE expiry < ? AND (status = 0 OR (status = 1 AND processing_since < ?))
             LIMIT 100
