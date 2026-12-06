@@ -94,7 +94,7 @@ class TempRoles(Module):
         self.PROCESSING_LIMIT_UNIX = 180
         self.MAX_TEMPORARY_ROLES_DURATION = relativedelta(months=2)
 
-        self.guild_queues: dict = {}
+        self.guild_queues: dict[int, GuildRoleRemoverQueue] = {}
 
     async def initialize(self):
         await self.bot.db.execute(f"""
@@ -148,6 +148,45 @@ class TempRoles(Module):
             (now, now - self.PROCESSING_LIMIT_UNIX)
         )
         print([dict(row) for row in raw_expired_roles])
+
+        for row in raw_expired_roles:
+            guild_id = row["guild_id"]
+            member_id = row["member_id"]
+            role_id = row["role_id"]
+
+            guild = self.bot.get_guild(guild_id)
+            if guild is None:
+                continue
+
+            member = guild.get_member(member_id)
+            role = guild.get_role(role_id)
+
+            if member is None or role is None:
+                continue
+
+            task = self.guild_queues.get(guild_id)
+            if task is None:
+                task = GuildRoleRemoverQueue(
+                    module=self,
+                    bot=self.bot,
+                    guild=guild,
+                    timeout_callback=self.on_queue_timeout
+                )
+                self.guild_queues[guild_id] = task
+
+            try:
+                await self.update_state(
+                    guild_id=guild_id,
+                    where={'member_id': member_id, 'role_id': role_id}
+                    processing_since=now
+                )
+            except Exception as e:
+                # Abort after every error for now.
+                print(f"[BOT][TEMPROLES][ERROR]: {e}")
+                continue
+
+            await task.queue.put((member, role))
+
 
     @commands.Cog.listener()
     async def on_ready(self):
