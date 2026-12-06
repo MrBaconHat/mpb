@@ -172,6 +172,7 @@ class TempRoles(Module):
                     guild=guild,
                     timeout_callback=self.on_queue_timeout
                 )
+                await task.start()
                 self.guild_queues[guild_id] = task
 
             try:
