@@ -298,6 +298,7 @@ class TempRoles(Module):
             )
         except Exception as e:
             await i.response.send_message(content=f"An error occured: {e}", ephemeral=True)
+            return
 
         await i.response.send_message(
             f"Added {role.mention} to {user.mention}. expiring <t:{unix_expiry}:R>",
