@@ -307,6 +307,8 @@ class TempRoles(Module):
             )
             return
 
+        await i.response.defer(ephemeral=True)
+
         try:
             parsed_duration = self.time_parser(duration)
             if parsed_duration is None:
@@ -321,21 +323,21 @@ class TempRoles(Module):
             unix_expiry = int(expiry.timestamp())
 
         except (ValueError, OverflowError):
-            await i.response.send_message(
+            await i.followup.send(
                 f"Invalid format: {duration}\nPlease enter the correct format: (e.g., 1s 2m 3h 4d 5mo 6y)",
                 ephemeral=True
             )
             return
 
         if expiry < min_expiry:
-            await i.response.send_message(
+            await i.followup.send(
                 f"Minimum duration limit exceeded. Duration must be more than 5 seconds.",
                 ephemeral=True
             )
             return
 
         if expiry > max_expiry:
-            await i.response.send_message(
+            await i.followup.send(
                 f"Maximum duration limit exceeded. You cannot have duration more than 2 months. Please enter a lower duration.",
                 ephemeral=True
             )
@@ -355,7 +357,7 @@ class TempRoles(Module):
             )
 
         except discord.NotFound:
-            await i.response.send_message(
+            await i.followup.send(
                 f"Role {role.mention} not found.",
                 ephemeral=True
             )
@@ -363,7 +365,7 @@ class TempRoles(Module):
             return
 
         except discord.Forbidden:
-            await i.response.send_message(
+            await i.followup.send(
                 f"I don't have **Manage Roles** permission.",
                 ephemeral=True
             )
@@ -371,7 +373,7 @@ class TempRoles(Module):
             return
 
         except discord.HTTPException:
-            await i.response.send_message(
+            await i.followup.send(
                 "Something went wrong. Please try again later",
                 ephemeral=True
             )
@@ -379,14 +381,14 @@ class TempRoles(Module):
             return
 
         except aiosqlite.IntegrityError:
-            await i.response.send_message(
+            await i.followup.send(
                 f"{role.mention} temporary role is already assigned to {user.mention}",
                 ephemeral=True
             )
             return
             
         except Exception as e:
-            await i.response.send_message(content=f"An error occured: {e}", ephemeral=True)
+            await i.followup.send(content=f"An error occured: {e}", ephemeral=True)
             delete_entry = True
             return
 
@@ -397,7 +399,7 @@ class TempRoles(Module):
                     where={'member_id': user.id, 'role_id': role.id}
                 )
 
-        await i.response.send_message(
+        await i.followup.send(
             f"Added {role.mention} to {user.mention}. expiring <t:{unix_expiry}:R>",
             ephemeral=True
         )
