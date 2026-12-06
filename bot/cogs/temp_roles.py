@@ -154,15 +154,24 @@ class TempRoles(Module):
             member_id = row["member_id"]
             role_id = row["role_id"]
 
-            guild = self.bot.get_guild(guild_id)
-            if guild is None:
+            try:
+                guild = self.bot.get_guild(guild_id) or await self.bot.fetch_guild(guild_id)
+                if guild is None:
+                    continue
+
+                member = guild.get_member(member_id) or await guild.fetch_member(member_id)
+                role = guild.get_role(role_id) or await guild.fetch_role(role_id)
+
+                if member is None or role is None:
+                    continue
+
+            except (discord.NotFound, discord.Forbidden):
+                await self.delete_state(
+                    guild_id=guild_id,
+                    where={'member_id': member_id, 'role_id': role_id}
+                )
                 continue
 
-            member = guild.get_member(member_id)
-            role = guild.get_role(role_id)
-
-            if member is None or role is None:
-                continue
 
             task = self.guild_queues.get(guild_id)
             if task is None:
