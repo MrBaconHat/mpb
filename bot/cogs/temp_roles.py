@@ -212,10 +212,14 @@ class TempRoles(Module):
 
 
     def time_parser(self, duration: str) -> relativedelta | None:
-        pattern = re.compile(r'(\d+)\s*(y|mo|d|h|m|s)', re.IGNORECASE)
-        matches = pattern.findall(duration)
+        text = duration.strip()
+        pattern = re.compile(r'(\d+)\s*(y|mo|d|h|m|s)(?![a-z])', re.IGNORECASE)
+        matches = pattern.findall(text)
 
         if not matches:
+            return None
+
+        if pattern.sub('', text).strip():
             return None
 
         time_table = {
@@ -271,11 +275,15 @@ class TempRoles(Module):
                 ephemeral=True
             )
             return
-        
-        parsed_duration = self.time_parser(duration)
-        if parsed_duration is None:
+
+        try:
+            parsed_duration = self.time_parser(duration)
+            if parsed_duration is None:
+                raise ValueError
+
+        except (ValueError, OverflowError):
             await i.response.send_message(
-                f"Invalid format: {duration}\nPlease enter correct format: (e.g., 1h 30m)",
+                f"Invalid format: {duration}\nPlease enter correct format: (e.g., 1s 2m 3h 4d 5mo 6y)",
                 ephemeral=True
             )
             return
