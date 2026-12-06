@@ -428,6 +428,13 @@ class TempRoles(Module):
             where={'role_id': role.id}
         )
 
+    @commands.Cog.listener()
+    async def on_member_remove(self, member: discord.Member):
+        await self.delete_state(
+            guild_id=member.guild.id,
+            where={'member_id': member.id}
+        )
+
 
 async def setup(bot: commands.Bot):
     await bot.add_cog(TempRoles(bot))
