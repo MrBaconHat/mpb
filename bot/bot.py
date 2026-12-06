@@ -59,6 +59,8 @@ class MyBot(commands.Bot):
         )
 
     async def start_bot(self):
+        discord.utils.setup_logging(root=True)
+        
         token = os.environ.get("DISCORD_BOT_TOKEN", None)
         if token is None:
             print(
