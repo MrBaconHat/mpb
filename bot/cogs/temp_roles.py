@@ -279,14 +279,21 @@ class TempRoles(Module):
 
         if role.is_default():
             await i.response.send_message(
-                f"You cannot assign @everyone as a temporary role",
+                "You cannot assign @everyone as a temporary role",
                 ephemeral=True
             )
             return
 
         if role.managed:
             await i.response.send_message(
-                f"This role is managed by an integration. I cannot add it.",
+                "This role is managed by an integration. I cannot add it.",
+                ephemeral=True
+            )
+            return
+        
+        if not role.is_assignable():
+            await i.response.send_message(
+                "This role is not assignable by me.",
                 ephemeral=True
             )
             return
