@@ -16,3 +16,4 @@ python-dotenv==1.2.3
 typing_extensions==4.16.0
 tzlocal==5.4.4
 yarl==1.24.5
+python-dateutil==
