@@ -40,7 +40,16 @@ class GuildRoleRemoverQueue:
         if self.task is not None and not self.task.done():
             self.task.cancel()
 
+            task = self.task
             self.task = None
+
+            if not task.done():
+                task.cancel()
+
+            try:
+                await task
+            except asyncio.CancelledError:
+                pass
             
 
     async def __role_remover(self):
