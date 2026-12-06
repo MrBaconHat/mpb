@@ -179,6 +179,7 @@ class TempRoles(Module):
                 await self.update_state(
                     guild_id=guild_id,
                     where={'member_id': member_id, 'role_id': role_id},
+                    status=1,
                     processing_since=now
                 )
             except Exception as e:
