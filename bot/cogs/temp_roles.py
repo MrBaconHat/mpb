@@ -55,7 +55,7 @@ class GuildRoleRemoverQueue:
 
             try:
                 if role in member.roles:
-                    await member.remove_roles(role)
+                    await member.remove_roles(role, reason="Temporary Role Removal")
 
                 await self.module.delete_state(
                     self.guild.id,
