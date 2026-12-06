@@ -77,6 +77,9 @@ class GuildRoleRemoverQueue:
                     }
                 )
 
+            except discord.HTTPException:
+                continue
+
             finally:
                 self.queue.task_done()
 
@@ -170,6 +173,9 @@ class TempRoles(Module):
                     guild_id=guild_id,
                     where={'member_id': member_id, 'role_id': role_id}
                 )
+                continue
+
+            except discord.HTTPException:
                 continue
 
 
@@ -294,6 +300,13 @@ class TempRoles(Module):
         except discord.Forbidden:
             await i.response.send_message(
                 f"I don't have **Manage Roles** permission.",
+                ephemeral=True
+            )
+            return
+
+        except discord.HTTPException:
+            await i.response.send_message(
+                "Something went wrong. Please try again later",
                 ephemeral=True
             )
             return
