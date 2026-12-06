@@ -357,11 +357,12 @@ class TempRoles(Module):
             delete_entry = True
             return
 
-        if delete_entry:
-            await self.delete_state(
-                i.guild.id,
-                where={'member_id': user.id, 'role_id': role.id}
-            )
+        finally:
+            if delete_entry:
+                await self.delete_state(
+                    i.guild.id,
+                    where={'member_id': user.id, 'role_id': role.id}
+                )
 
         await i.response.send_message(
             f"Added {role.mention} to {user.mention}. expiring <t:{unix_expiry}:R>",
