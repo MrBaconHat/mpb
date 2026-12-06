@@ -333,6 +333,13 @@ class TempRoles(Module):
             guild_id=guild.id
         )
 
+    @commands.Cog.listener()
+    async def on_guild_role_delete(self, role: discord.Role):
+        await self.delete_state(
+            guild_id=role.guild.id,
+            where={'role_id': role.id}
+        )
+
 
 async def setup(bot: commands.Bot):
     await bot.add_cog(TempRoles(bot))
