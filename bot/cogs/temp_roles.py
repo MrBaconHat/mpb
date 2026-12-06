@@ -277,6 +277,20 @@ class TempRoles(Module):
             )
             return
 
+        if role.is_default():
+            await i.response.send_message(
+                f"You cannot assign @everyone as a temporary role",
+                ephemeral=True
+            )
+            return
+
+        if role.managed:
+            await i.response.send_message(
+                f"This role is managed by an integration. I cannot add it.",
+                ephemeral=True
+            )
+            return
+
         try:
             parsed_duration = self.time_parser(duration)
             if parsed_duration is None:
