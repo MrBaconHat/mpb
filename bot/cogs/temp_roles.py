@@ -130,7 +130,7 @@ class TempRoles(Module):
     @tasks.loop(seconds=60)
     async def temproles_task(self):
         now = int(time.time())
-        raw_expired_roles = await self.bot.db.fetchall(f"""
+        raw_expired_roles = await self.bot.db.fetch(f"""
             SELECT *
             FROM {self.STATE_TABLE}
             WHERE expiry < ? AND (status = 0 OR (status = 1 AND processing_since < ?))
