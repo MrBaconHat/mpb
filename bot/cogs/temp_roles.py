@@ -115,6 +115,9 @@ class TempRoles(Module):
             ON {self.STATE_TABLE} (status, expiry)
         """)
 
+    async def cog_load(self):
+        await self.initialize()
+
     async def cog_unload(self):
         if self.temproles_task.is_running() and not self.temproles_task.is_being_cancelled():
             self.temproles_task.cancel()
@@ -144,7 +147,7 @@ class TempRoles(Module):
             """,
             (now, now - self.PROCESSING_LIMIT_UNIX)
         )
-        print(raw_expired_roles)
+        print([dict(row) for row in raw_expired_roles])
 
     @commands.Cog.listener()
     async def on_ready(self):
@@ -245,12 +248,15 @@ class TempRoles(Module):
             )
             return
 
-        await self.insert_state(
-            i.guild.id,
-            member_id=user.id,
-            role_id=role.id,
-            expiry=unix_expiry
-        )
+        try:
+            await self.insert_state(
+                i.guild.id,
+                member_id=user.id,
+                role_id=role.id,
+                expiry=unix_expiry
+            )
+        except Exception as e:
+            await i.response.send_message(content=f"An error occured: {e}", ephemeral=True)
 
         await i.response.send_message(
             f"Added {role.mention} to {user.mention}. expiring <t:{unix_expiry}:R>",
