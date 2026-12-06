@@ -284,7 +284,7 @@ class TempRoles(Module):
 
         except (ValueError, OverflowError):
             await i.response.send_message(
-                f"Invalid format: {duration}\nPlease enter correct format: (e.g., 1s 2m 3h 4d 5mo 6y)",
+                f"Invalid format: {duration}\nPlease enter the correct format: (e.g., 1s 2m 3h 4d 5mo 6y)",
                 ephemeral=True
             )
             return
