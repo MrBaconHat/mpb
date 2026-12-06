@@ -1,4 +1,5 @@
 import asyncio
+import aiosqlite
 import time
 import re
 
@@ -301,7 +302,14 @@ class TempRoles(Module):
             )
             return
 
+        delete_entry: bool = False
         try:
+            await self.insert_state(
+                i.guild.id,
+                member_id=user.id,
+                role_id=role.id,
+                expiry=unix_expiry
+            )
             await user.add_roles(
                 role,
                 reason=f"Temporary role assigned by {i.user.name} for {duration}"
@@ -312,6 +320,7 @@ class TempRoles(Module):
                 f"Role {role.mention} not found.",
                 ephemeral=True
             )
+            delete_entry = True
             return
 
         except discord.Forbidden:
@@ -319,6 +328,7 @@ class TempRoles(Module):
                 f"I don't have **Manage Roles** permission.",
                 ephemeral=True
             )
+            delete_entry = True
             return
 
         except discord.HTTPException:
@@ -326,18 +336,25 @@ class TempRoles(Module):
                 "Something went wrong. Please try again later",
                 ephemeral=True
             )
+            delete_entry = True
             return
 
-        try:
-            await self.insert_state(
-                i.guild.id,
-                member_id=user.id,
-                role_id=role.id,
-                expiry=unix_expiry
+        except aiosqlite.IntegrityError:
+            await i.response.send_message(
+                f"{role.mention} temporary role is already assigned to {user.mention}"
             )
+            return
+            
         except Exception as e:
             await i.response.send_message(content=f"An error occured: {e}", ephemeral=True)
+            delete_entry = True
             return
+
+        if delete_entry:
+            await self.delete_state(
+                i.guild.id,
+                where={'member_id': user.id, 'role_id': role.id}
+            )
 
         await i.response.send_message(
             f"Added {role.mention} to {user.mention}. expiring <t:{unix_expiry}:R>",
