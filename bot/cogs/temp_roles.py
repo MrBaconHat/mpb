@@ -287,7 +287,7 @@ class TempRoles(Module):
 
             min_expiry = now + timedelta(seconds=5)
             max_expiry = now + self.MAX_TEMPORARY_ROLES_DURATION
-            
+
             unix_expiry = int(expiry.timestamp())
 
         except (ValueError, OverflowError):
@@ -299,7 +299,7 @@ class TempRoles(Module):
 
         if expiry < min_expiry:
             await i.response.send_message(
-                f"Minimum durstion limit exceeded. Duration must be more than 5 seconds.",
+                f"Minimum duration limit exceeded. Duration must be more than 5 seconds.",
                 ephemeral=True
             )
             return
@@ -350,7 +350,8 @@ class TempRoles(Module):
 
         except aiosqlite.IntegrityError:
             await i.response.send_message(
-                f"{role.mention} temporary role is already assigned to {user.mention}"
+                f"{role.mention} temporary role is already assigned to {user.mention}",
+                ephemeral=True
             )
             return
             
