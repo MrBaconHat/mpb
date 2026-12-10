@@ -21,8 +21,15 @@ class TemprolesViewUI(ui.LayoutView):
         self.module = module
         self.temproles = temproles
 
-        self.pages: list[ui.Container] = []
+        self.pages: list[list[dict]] = []
+        self.current_page = 0
         self.PER_PAGE = 10
+
+        self.build()
+
+    def build(self):
+        self.build_pages()
+        self.render_current_page()
 
     def build_pages(self):
         temproles = deepcopy(self.manage_btn_callback)
@@ -38,27 +45,100 @@ class TemprolesViewUI(ui.LayoutView):
                 
             self.pages.append(page)
 
-
-    def build_role_slot(self, member: discord.Member, role: discord.Role, expiry: int) -> ui.Section:
+    def build_role_slot(self, member_id: int, role_id: int, expiry: int) -> ui.Section:
         manage_btn = ui.Button(
             label="Manage",
             style=discord.ButtonStyle.gray,
-            custom_id=f"tr:manage:{member.id}:{role.id}"
+            custom_id=f"tr:manage:{member_id}:{role_id}"
         )
         manage_btn.callback = self.manage_btn_callback
 
         section = ui.Section(
             f"""
-            User: {member.mention}
-            Role: {role.mention}
+            User: <@{member_id}>
+            Role: <@{role_id}>
             Expiry: <t:{expiry}:R>
             """,
             accessory=manage_btn
         )
         return section
 
+    def render_current_page(self):
+        page = self.pages[self.current_page]
+
+        container = ui.Container()
+        text = ui.TextDisplay(
+            f"## Temporary Roles (Total {len(self.pages)})"
+        )
+        container.add_item(text)
+
+        for p in page:
+            container.add_item(ui.Separator())
+            container.add_item(self.build_role_slot(p["member_id"], p["role_id"], p["expiry"]))
+
+        if len(self.pages) > 1:
+            container.add_item(ui.Separator())
+
+            prev_btn = ui.Button(
+                emoji="⏪️",
+                custom_id="-1",
+                style=discord.ButtonStyle.gray, 
+                disabled=self.current_page <= 0
+            )
+            prev_btn.callback = self.pagination_callback
+
+            page_btn = ui.Button(
+                label=f"{self.current_page+1}/{len(self.pages)}",
+                custom_id="input",
+                style=discord.ButtonStyle.gray
+            )
+            page_btn.callback = self.pagination_callback
+
+            next_btn = ui.Button(
+                emoji="⏩️",
+                custom_id="1",
+                style=discord.ButtonStyle.gray,
+                disabled=self.current_page >= len(self.pages)
+            )
+            next_btn.callback = self.pagination_callback
+
+            container.add_item(ui.ActionRow(prev_btn, page_btn, next_btn))
+
+        self.add_item(container)
+
     async def manage_btn_callback(self, i: discord.Interaction):
         await i.response.send_message("to be added", ephemeral=True)
+
+    async def pagination_callback(self, i: discord.Interaction):
+        try:
+            custom_id = i.data["custom_id"]
+            if custom_id == "input":
+                modal = ui.Modal("Jump to a page")
+                text_input = ui.TextInput(
+                    label="Page Number",
+                    style=discord.TextStyle.short,
+                    placeholder=f"1-{len(self.pages)}",
+                    default=self.current_page+1,
+                    required=True,
+                    min_length=1,
+                    max_length=len(self.pages)
+                )
+                modal.add_item(text_input)
+
+                async def paginate_modal_callback(self, i: discord.Interaction):
+                    self.current_page = int(text_input.value)-1
+                    await self.render_current_page()
+                    await i.response.edit_message(view=self)
+
+                modal.callback = paginate_modal_callback
+
+            else:
+                self.current_page = len(custom_id)
+                await self.render_current_page()
+                await i.response.edit_message(view=self)
+
+        except KeyError:
+            pass
         
 
 class GuildRoleRemoverQueue:
