@@ -362,10 +362,11 @@ class TempRoles(Module):
                 role_id=role.id,
                 expiry=unix_expiry
             )
-            await user.add_roles(
-                role,
-                reason=f"Temporary role assigned by {i.user.name} for {duration}"
-            )
+            if role not in user.roles:
+                await user.add_roles(
+                    role,
+                    reason=f"Temporary role assigned by {i.user.name} for {duration}"
+                )
 
         except discord.NotFound:
             await i.followup.send(
