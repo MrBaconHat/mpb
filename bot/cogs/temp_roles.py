@@ -27,6 +27,7 @@ class GuildRoleRemoverQueue:
         self.timeout_callback = timeout_callback
 
         self.queue: asyncio.Queue[tuple[discord.Member, discord.Role]] = asyncio.Queue()
+        self.queued_items: set[tuple[int, int]] = set()
         self.task: asyncio.Task | None = None
 
     async def start(self):
@@ -50,7 +51,13 @@ class GuildRoleRemoverQueue:
                 await task
             except asyncio.CancelledError:
                 pass
-            
+
+    async def queue_item(self, member: discord.Member, role: discord.Role):
+        await self.queue.put((member, role))
+        self.queued_items.add((member.id, role.id))
+
+    def is_queued(self, member: discord.Member, role: discord.Role) -> bool:
+        return self.queued_items.get((member.id, role.id), False)
 
     async def __role_remover(self):
         while True:
@@ -91,6 +98,7 @@ class GuildRoleRemoverQueue:
                 continue
 
             finally:
+                self.queued_items.discard((member.id, role.id))
                 self.queue.task_done()
 
 
@@ -200,6 +208,9 @@ class TempRoles(Module):
                 await task.start()
                 self.guild_queues[guild_id] = task
 
+            if task.is_queued(member, role):
+                continue
+
             try:
                 await self.update_state(
                     guild_id=guild_id,
@@ -212,7 +223,7 @@ class TempRoles(Module):
                 print(f"[BOT][TEMPROLES][ERROR]: {e}")
                 continue
 
-            await task.queue.put((member, role))
+            await task.queue_item(member, role)
 
 
     @commands.Cog.listener()
