@@ -35,7 +35,7 @@ class TemprolesViewUI(ui.LayoutView):
 
     def build_pages(self):
         temproles = deepcopy(self.temproles)
-        for i in range(0, len(temproles)-1, self.PER_PAGE):
+        for i in range(0, len(temproles), self.PER_PAGE):
             page = []
             roles = temproles[i:i+self.PER_PAGE]
             for r in roles:
@@ -100,7 +100,7 @@ class TemprolesViewUI(ui.LayoutView):
                 emoji="⏩️",
                 custom_id="1",
                 style=discord.ButtonStyle.gray,
-                disabled=self.current_page >= len(self.pages)
+                disabled=self.current_page >= len(self.pages)-1
             )
             next_btn.callback = self.pagination_callback
 
@@ -135,8 +135,8 @@ class TemprolesViewUI(ui.LayoutView):
                 modal.callback = paginate_modal_callback
 
             else:
-                self.current_page = len(custom_id)
-                await self.render_current_page()
+                self.current_page = int(custom_id)
+                self.render_current_page()
                 await i.response.edit_message(view=self)
 
         except KeyError:
