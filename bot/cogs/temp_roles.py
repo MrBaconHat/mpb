@@ -16,6 +16,8 @@ from bot.core.module import Module
 
 class TemprolesViewUI(ui.LayoutView):
     def __init__(self, bot: commands.Bot, guild: discord.Guild, module, temproles: list[dict]):
+        super().__init__()
+        
         self.bot = bot
         self.guild: discord.Guild = guild
         self.module = module
@@ -32,7 +34,7 @@ class TemprolesViewUI(ui.LayoutView):
         self.render_current_page()
 
     def build_pages(self):
-        temproles = deepcopy(self.manage_btn_callback)
+        temproles = deepcopy(self.temproles)
         for i in range(0, len(temproles)-1, self.PER_PAGE):
             page = []
             roles = temproles[i:i+self.PER_PAGE]
