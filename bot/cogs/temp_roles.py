@@ -66,6 +66,8 @@ class TemprolesViewUI(ui.LayoutView):
         return section
 
     def render_current_page(self):
+        self.clear()
+        
         page = self.pages[self.current_page]
 
         container = ui.Container()
