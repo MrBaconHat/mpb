@@ -2,16 +2,69 @@ import asyncio
 import aiosqlite
 import time
 import re
+from copy import deepcopy
 
 from datetime import datetime, timezone, timedelta
 from dateutil.relativedelta import relativedelta
 
 import discord
-from discord import app_commands
+from discord import app_commands, ui
 from discord.ext import commands, tasks
 
 from bot.core.module import Module
 
+
+class TemprolesViewUI(ui.LayoutView):
+    def __init__(self, bot: commands.Bot, guild: discord.Guild, module, temproles: list[dict]):
+        self.bot = bot
+        self.guild: discord.Guild = guild
+        self.module = module
+        self.temproles = temproles
+
+        self.pages: list[ui.Container] = []
+        self.PER_PAGE = 10
+
+    def build_pages(self):
+        temproles = deepcopy(self.manage_btn_callback)
+        for i in range(len(temproles)-1, self.PER_PAGE):
+            container = ui.Container()
+            roles = temproles[i:i+self.PER_PAGE]
+            for r in roles:
+                member = self.guild.get_member(r["member"])
+                role = self.guild.get_role(r["role_id"])
+                expiry = r["expiry"]
+
+                if member is None or role is None:
+                    continue
+
+                container.add_item(
+                    self.build_role_slot(member, role, expiry)
+                )
+                
+            self.pages.append(container)
+
+
+    def build_role_slot(self, member: discord.Member, role: discord.Role, expiry: int) -> ui.Section:
+        manage_btn = ui.Button(
+            label="Manage",
+            style=discord.ButtonStyle.gray,
+            custom_id=f"tr:manage:{member.id}:{role.id}"
+        )
+        manage_btn.callback = self.manage_btn_callback
+
+        section = ui.Section(
+            f"""
+            User: {member.mention}
+            Role: {role.mention}
+            Expiry: <t:{expiry}:R>
+            """,
+            accessory=manage_btn
+        )
+        return section
+
+    async def manage_btn_callback(self, i: discord.Interaction):
+        await i.response.send_message("to be added", ephemeral=True)
+        
 
 class GuildRoleRemoverQueue:
     def __init__(
