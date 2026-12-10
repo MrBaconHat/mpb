@@ -26,22 +26,17 @@ class TemprolesViewUI(ui.LayoutView):
 
     def build_pages(self):
         temproles = deepcopy(self.manage_btn_callback)
-        for i in range(len(temproles)-1, self.PER_PAGE):
-            container = ui.Container()
+        for i in range(0, len(temproles)-1, self.PER_PAGE):
+            page = []
             roles = temproles[i:i+self.PER_PAGE]
             for r in roles:
-                member = self.guild.get_member(r["member"])
-                role = self.guild.get_role(r["role_id"])
-                expiry = r["expiry"]
-
-                if member is None or role is None:
-                    continue
-
-                container.add_item(
-                    self.build_role_slot(member, role, expiry)
-                )
+                page.append({
+                    "member_id": r["member_id"],
+                    "role_id": r["role_id"],
+                    "expiry": r["expiry"]
+                })
                 
-            self.pages.append(container)
+            self.pages.append(page)
 
 
     def build_role_slot(self, member: discord.Member, role: discord.Role, expiry: int) -> ui.Section:
