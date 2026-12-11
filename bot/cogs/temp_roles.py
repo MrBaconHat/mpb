@@ -172,12 +172,15 @@ class TemprolesViewUI(ui.LayoutView):
 
             async def paginate_modal_callback(i: discord.Interaction):
                 try:
-                    page_input = int(text_input.value)-1
+                    page_input = int(text_input.value)
                     if page_input > len(self.pages):
                         await i.response.send_message(f"Page number must not be more than page count.", ephemeral=True)
                         return
                     if page_input <= 0:
                         await i.response.send_message(f"Page number must not be below 0.", ephemeral=True)
+                        return
+                    if page_input-1 == self.current_page:
+                        await i.response.send_message(f"You're already in that page.")
                         return
                     
                     self.current_page = page_input-1
@@ -186,8 +189,8 @@ class TemprolesViewUI(ui.LayoutView):
                 except ValueError:
                     await i.response.send_message("Please enter a valid page number.", ephemeral=True)
 
-            modal.callback = paginate_modal_callback
-            
+            modal.on_submit = paginate_modal_callback
+
             await i.response.send_modal(modal)
         else:
             self.current_page += int(custom_id)
