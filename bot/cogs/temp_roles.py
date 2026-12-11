@@ -415,6 +415,11 @@ class TempRoles(Module):
                 self.guild_queues[guild_id] = task
 
             if task.is_queued(member, role):
+                await self.update_state(
+                    guild_id=guild_id,
+                    where={'member_id': member_id, "role_id": role_id},
+                    processing_since=now
+                )
                 continue
 
             try:
