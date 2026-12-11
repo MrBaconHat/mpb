@@ -181,7 +181,7 @@ class TemprolesViewUI(ui.LayoutView):
         try:
             custom_id = i.data["custom_id"]
             if custom_id == "input":
-                modal = ui.Modal("Jump to a page")
+                modal = ui.Modal(title="Jump to a page")
                 text_input = ui.TextInput(
                     label="Page Number",
                     style=discord.TextStyle.short,
@@ -212,7 +212,7 @@ class TemprolesViewUI(ui.LayoutView):
                 modal.callback = paginate_modal_callback
 
             else:
-                self.current_page = int(custom_id)
+                self.current_page += int(custom_id)
                 self.render_current_page()
                 await i.response.edit_message(view=self)
 
