@@ -234,7 +234,7 @@ class GuildRoleRemoverQueue:
         self.queued_items.add((member.id, role.id))
 
     def is_queued(self, member: discord.Member, role: discord.Role) -> bool:
-        return self.queued_items.get((member.id, role.id), False)
+        return (member.id, role.id) in self.queued_items
 
     async def __role_remover(self):
         while True:
