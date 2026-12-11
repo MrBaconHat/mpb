@@ -120,6 +120,8 @@ class TemprolesViewUI(ui.LayoutView):
         user_filter = ui.UserSelect(
             custom_id="user",
             placeholder="Filter by user",
+            min_values=0,
+            max_values=25,
             default_values=[
                 discord.Object(id=uid)
                 for uid in self.user_filter
@@ -128,6 +130,8 @@ class TemprolesViewUI(ui.LayoutView):
         role_filter = ui.RoleSelect(
             custom_id="role",
             placeholder="Filter by role",
+            min_values=0,
+            max_values=25,
             default_values=[
                 discord.Object(id=rid)
                 for rid in self.role_filter
