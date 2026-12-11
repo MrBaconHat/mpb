@@ -602,7 +602,7 @@ class TempRoles(Module):
     async def temproles_view(self, i: discord.Interaction):
         temproles: list[dict] = [
             dict(r)
-            for r in await self.get_state(i.guild.id)
+            for r in await self.get_state(i.guild.id) or []
         ]
         if len(temproles) <= 0:
             await i.response.send_message("There are no temporary roles assigned yet.", ephemeral=True)
