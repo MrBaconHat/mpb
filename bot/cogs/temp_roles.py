@@ -27,8 +27,8 @@ class TemprolesViewUI(ui.LayoutView):
         self.current_page = 0
         self.PER_PAGE = 10
 
-        self.user_filter: list[int] = []
-        self.role_filter: list[int] = []
+        self.user_filter: list[int] | None = None
+        self.role_filter: list[int] | None = None
 
         self.build()
 
@@ -36,11 +36,32 @@ class TemprolesViewUI(ui.LayoutView):
         self.build_pages()
         self.render_current_page()
 
+    def _filter(self, role) -> bool:
+        member_id = role["member_id"]
+        role_id = role["role_id"]
+
+        member_found = False
+        role_found = False
+
+        if self.user_filter is not None:
+            if member_id in self.user_filter:
+                member_found = True
+        else:
+            member_found = True
+
+        if self.role_filter is not None:
+            if role_id in self.role_filter:
+               role_found = True
+        else:
+            role_found = True
+
+        return member_found and role_found
+
     def build_pages(self):
-        temproles = filter(
-            lambda r: r["member_id"] in self.user_filter or r["role_id"] in self.role_filter,
+        temproles = list(filter(
+            self._filter,
             deepcopy(self.temproles)
-        )
+        ))
         for i in range(0, len(temproles), self.PER_PAGE):
             page = []
             roles = temproles[i:i+self.PER_PAGE]
@@ -72,9 +93,7 @@ class TemprolesViewUI(ui.LayoutView):
         return section
 
     def render_current_page(self):
-        self.clear()
-        
-        page = self.pages[self.current_page]
+        self.clear_items()
 
         container = ui.Container()
         text = ui.TextDisplay(
@@ -82,19 +101,37 @@ class TemprolesViewUI(ui.LayoutView):
         )
         container.add_item(text)
 
-        for p in page:
+        if len(self.pages) >= 1:
+            page = self.pages[self.current_page]
+
+            for p in page:
+                container.add_item(ui.Separator())
+                container.add_item(self.build_role_slot(p["member_id"], p["role_id"], p["expiry"]))
+        else:
             container.add_item(ui.Separator())
-            container.add_item(self.build_role_slot(p["member_id"], p["role_id"], p["expiry"]))
+            container.add_item(
+                ui.TextDisplay(
+                    "No temporary roles found"
+                )
+            )
 
         container.add_item(ui.Separator())
 
         user_filter = ui.UserSelect(
             custom_id="user",
-            placeholder="Filter by user"
+            placeholder="Filter by user",
+            default_values=[
+                discord.Object(id=uid)
+                for uid in self.user_filter
+            ] if self.user_filter else None
         )
         role_filter = ui.RoleSelect(
             custom_id="role",
-            placeholder="Filter by role"
+            placeholder="Filter by role",
+            default_values=[
+                discord.Object(id=rid)
+                for rid in self.role_filter
+            ] if self.role_filter else None
         )
 
         user_filter.callback = self.filter_callback
@@ -170,12 +207,12 @@ class TemprolesViewUI(ui.LayoutView):
     async def filter_callback(self, i: discord.Interaction):
         try:
             filter_select = i.data["custom_id"]
-            values = i.data["values"]
+            values = i.data["values"] or []
 
             if filter_select == "user":
-                self.user_filter = values
+                self.user_filter = values if len(values) > 0 else None
             elif filter_select == "role":
-                self.role_filter = values
+                self.role_filter = values if len(values) > 0 else None
             else:
                 i.response.send_messags("Unknown filter", ephemeral=True)
                 return
@@ -184,7 +221,7 @@ class TemprolesViewUI(ui.LayoutView):
             self.current_page = 0
             self.build()
 
-            await i.response.send_message(view=self, ephemeral=True)
+            await i.response.edit_message(view=self)
             
         except KeyError:
             pass
@@ -602,7 +639,7 @@ class TempRoles(Module):
     async def temproles_view(self, i: discord.Interaction):
         temproles: list[dict] = [
             dict(r)
-            for r in await self.get_state(i.guild.id) or []
+            for r in await self.get_states(i.guild.id) or []
         ]
         if len(temproles) <= 0:
             await i.response.send_message("There are no temporary roles assigned yet.", ephemeral=True)
