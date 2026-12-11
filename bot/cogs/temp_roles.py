@@ -27,6 +27,9 @@ class TemprolesViewUI(ui.LayoutView):
         self.current_page = 0
         self.PER_PAGE = 10
 
+        self.user_filter: list[int] = []
+        self.role_filter: list[int] = []
+
         self.build()
 
     def build(self):
@@ -34,7 +37,10 @@ class TemprolesViewUI(ui.LayoutView):
         self.render_current_page()
 
     def build_pages(self):
-        temproles = deepcopy(self.temproles)
+        temproles = filter(
+            lambda r: r["member_id"] in self.user_filter or r["role_id"] in self.role_filter,
+            deepcopy(self.temproles)
+        )
         for i in range(0, len(temproles), self.PER_PAGE):
             page = []
             roles = temproles[i:i+self.PER_PAGE]
@@ -79,6 +85,23 @@ class TemprolesViewUI(ui.LayoutView):
         for p in page:
             container.add_item(ui.Separator())
             container.add_item(self.build_role_slot(p["member_id"], p["role_id"], p["expiry"]))
+
+        container.add_item(ui.Separator())
+
+        user_filter = ui.UserSelect(
+            custom_id="user",
+            placeholder="Filter by user"
+        )
+        role_filter = ui.RoleSelect(
+            custom_id="role",
+            placeholder="Filter by role"
+        )
+
+        user_filter.callback = self.filter_callback
+        role_filter.callback = self.filter_callback
+
+        container.add_item(ui.ActionRow(user_filter))
+        container.add_item(ui.ActionRow(role_filter))
 
         if len(self.pages) > 1:
             container.add_item(ui.Separator())
@@ -141,6 +164,28 @@ class TemprolesViewUI(ui.LayoutView):
                 self.render_current_page()
                 await i.response.edit_message(view=self)
 
+        except KeyError:
+            pass
+
+    async def filter_callback(self, i: discord.Interaction):
+        try:
+            filter_select = i.data["custom_id"]
+            values = i.data["values"]
+
+            if filter_select == "user":
+                self.user_filter = values
+            elif filter_select == "role":
+                self.role_filter = values
+            else:
+                i.response.send_messags("Unknown filter", ephemeral=True)
+                return
+
+            self.pages.clear()
+            self.current_page = 0
+            self.build()
+
+            await i.response.send_message(view=self, ephemeral=True)
+            
         except KeyError:
             pass
         
