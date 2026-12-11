@@ -187,6 +187,8 @@ class TemprolesViewUI(ui.LayoutView):
                     await i.response.send_message("Please enter a valid page number.", ephemeral=True)
 
             modal.callback = paginate_modal_callback
+            
+            await i.response.send_modal(modal)
         else:
             self.current_page += int(custom_id)
             self.render_current_page()
