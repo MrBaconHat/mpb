@@ -218,7 +218,7 @@ class TemprolesViewUI(ui.LayoutView):
     async def filter_callback(self, i: discord.Interaction):
         try:
             filter_select = i.data["custom_id"]
-            values = [int(value) for value in filter_select]
+            values = [int(value) for value in i.data["values"]]
 
             if filter_select == "user":
                 self.user_filter = values if len(values) > 0 else None
