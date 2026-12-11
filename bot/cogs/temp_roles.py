@@ -85,7 +85,7 @@ class TemprolesViewUI(ui.LayoutView):
         section = ui.Section(
             f"""
             User: <@{member_id}>
-            Role: <@{role_id}>
+            Role: <@&{role_id}>
             Expiry: <t:{expiry}:R>
             """,
             accessory=manage_btn
