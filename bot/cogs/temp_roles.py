@@ -25,7 +25,7 @@ class TemprolesViewUI(ui.LayoutView):
 
         self.pages: list[list[dict]] = []
         self.current_page = 0
-        self.PER_PAGE = 10
+        self.PER_PAGE = 5
 
         self.user_filter: list[int] | None = None
         self.role_filter: list[int] | None = None
