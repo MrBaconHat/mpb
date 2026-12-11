@@ -12,6 +12,7 @@ from discord import app_commands, ui
 from discord.ext import commands, tasks
 
 from bot.core.module import Module
+from bot.constants import FOLLOWUP_EMOJI
 
 
 class TemprolesViewUI(ui.LayoutView):
@@ -64,17 +65,18 @@ class TemprolesViewUI(ui.LayoutView):
     def build_role_slot(self, member_id: int, role_id: int, expiry: int) -> ui.Section:
         manage_btn = ui.Button(
             label="Manage",
+            emoji="⚙️",
             style=discord.ButtonStyle.gray,
             custom_id=f"tr:manage:{member_id}:{role_id}"
         )
         manage_btn.callback = self.manage_btn_callback
 
         section = ui.Section(
-            f"""
-            User: <@{member_id}>
-            Role: <@&{role_id}>
-            Expiry: <t:{expiry}:R>
-            """,
+            (
+                f"-# <@{member_id}>\n"
+                f"-# {FOLLOWUP_EMOJI}🏷️ <@&{role_id}>\n"
+                f"-# {FOLLOWUP_EMOJI}⏳ <t:{expiry}:R>"
+            ),
             accessory=manage_btn
         )
         return section
@@ -83,45 +85,49 @@ class TemprolesViewUI(ui.LayoutView):
         self.clear_items()
 
         container = ui.Container()
-        text = ui.TextDisplay(
-            f"## Temporary Roles (Total {len(self.pages)})"
+        header = ui.TextDisplay(
+            f"## ⏱️ Active Temporary Roles\n"
+            f"-# Showing {len(self.pages[self.current_page]) if self.pages else 0} of {len(self.temproles)} • Page {self.current_page+1}/{len(self.pages)}"
         )
-        container.add_item(text)
+        container.add_item(header)
 
-        if len(self.pages) >= 1:
-            page = self.pages[self.current_page]
-
-            for p in page:
-                container.add_item(ui.Separator())
-                container.add_item(self.build_role_slot(p["member_id"], p["role_id"], p["expiry"]))
-        else:
-            container.add_item(ui.Separator())
-            container.add_item(
-                ui.TextDisplay(
-                    "No temporary roles found"
-                )
-            )
-
-        container.add_item(ui.Separator())
+        # container.add_item(ui.Separator(spacing=discord.SeparatorSpacing.large))
 
         filter = ui.MentionableSelect(
-            placeholder="Filter by user or role",
+            placeholder="🔍 Filter by user or role",
             min_values=0,
             max_values=25,
             default_values=[
                 discord.SelectDefaultValue(
                     id=_id,
-                    type=discord.SelectDefaultValueType.user 
+                    type=discord.SelectDefaultValueType.user
                     if _type == "user" else discord.SelectDefaultValueType.role
                 ) for _type, _id in self.filter
             ] if self.filter is not None else None
         )
         filter.callback = self.filter_callback
-
         container.add_item(ui.ActionRow(filter))
 
+        container.add_item(ui.Separator(spacing=discord.SeparatorSpacing.large))
+
+        if len(self.pages) >= 1:
+            page = self.pages[self.current_page]
+
+            for p in page:
+                container.add_item(self.build_role_slot(p["member_id"], p["role_id"], p["expiry"]))
+
+                if p != page[-1]:
+                    container.add_item(ui.Separator(spacing=discord.SeparatorSpacing.large))
+        else:
+            container.add_item(
+                ui.TextDisplay(
+                    "*No temporary roles found...*\n"
+                    "Use `/temproles add` to create one!"
+                )
+            )
+
         if len(self.pages) > 1:
-            container.add_item(ui.Separator())
+            container.add_item(ui.Separator(spacing=discord.SeparatorSpacing.large))
 
             prev_btn = ui.Button(
                 emoji="◀️",
