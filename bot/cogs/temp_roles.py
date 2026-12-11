@@ -148,7 +148,7 @@ class TemprolesViewUI(ui.LayoutView):
             container.add_item(ui.Separator())
 
             prev_btn = ui.Button(
-                emoji="⏪️",
+                emoji="◀️",
                 custom_id="-1",
                 style=discord.ButtonStyle.gray, 
                 disabled=self.current_page <= 0
@@ -163,7 +163,7 @@ class TemprolesViewUI(ui.LayoutView):
             page_btn.callback = self.pagination_callback
 
             next_btn = ui.Button(
-                emoji="⏩️",
+                emoji="▶️",
                 custom_id="1",
                 style=discord.ButtonStyle.gray,
                 disabled=self.current_page >= len(self.pages)-1
