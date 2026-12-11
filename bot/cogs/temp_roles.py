@@ -15,7 +15,7 @@ from bot.core.module import Module
 
 
 class TemprolesViewUI(ui.LayoutView):
-    def __init__(self, bot: commands.Bot, guild: discord.Guild, module, temproles: list[dict]):
+    def __init__(self, bot: commands.Bot, guild: int, module, temproles: list[dict]):
         super().__init__()
         
         self.bot = bot
@@ -592,6 +592,25 @@ class TempRoles(Module):
             f"Added {role.mention} to {user.mention}. expiring <t:{unix_expiry}:R>",
             ephemeral=True
         )
+
+    @temproles.command(
+        name="view",
+        description="View all temporary roles"
+    )
+    @app_commands.checks.has_permissions(manage_roles=True)
+    @app_commands.guild_only()
+    async def temproles_view(self, i: discord.Interaction):
+        temproles: list[dict] = [
+            dict(r)
+            for r in await self.get_state(i.guild.id)
+        ]
+        view = TemprolesViewUI(
+            bot=self.bot,
+            guild=i.guild.id,
+            module=self,
+            temproles=temproles
+        )
+        await i.response.send_message(view=view, ephemeral=True)
 
     @commands.Cog.listener()
     async def on_guild_member_update(self, before, after):
