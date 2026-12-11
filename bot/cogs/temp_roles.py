@@ -214,7 +214,7 @@ class TemprolesViewUI(ui.LayoutView):
             elif filter_select == "role":
                 self.role_filter = values if len(values) > 0 else None
             else:
-                i.response.send_messags("Unknown filter", ephemeral=True)
+                await i.response.send_message("Unknown filter", ephemeral=True)
                 return
 
             self.pages.clear()
