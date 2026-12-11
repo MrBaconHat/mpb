@@ -27,8 +27,7 @@ class TemprolesViewUI(ui.LayoutView):
         self.current_page = 0
         self.PER_PAGE = 5
 
-        self.user_filter: list[int] | None = None
-        self.role_filter: list[int] | None = None
+        self.filter: list[tuple[str, int]] | None = None
 
         self.build()
 
@@ -37,25 +36,13 @@ class TemprolesViewUI(ui.LayoutView):
         self.render_current_page()
 
     def _filter(self, role) -> bool:
+        if self.filter is None:
+            return True
+        
         member_id = role["member_id"]
         role_id = role["role_id"]
 
-        member_found = False
-        role_found = False
-
-        if self.user_filter is not None:
-            if member_id in self.user_filter:
-                member_found = True
-        else:
-            member_found = True
-
-        if self.role_filter is not None:
-            if role_id in self.role_filter:
-               role_found = True
-        else:
-            role_found = True
-
-        return member_found and role_found
+        return ("user", member_id) in self.filter or ("role", role_id) in self.filter
 
     def build_pages(self):
         temproles = list(filter(
@@ -117,32 +104,21 @@ class TemprolesViewUI(ui.LayoutView):
 
         container.add_item(ui.Separator())
 
-        user_filter = ui.UserSelect(
-            custom_id="user",
-            placeholder="Filter by user",
+        filter = ui.MentionableSelect(
+            placeholder="Filter by user or role",
             min_values=0,
             max_values=25,
             default_values=[
-                discord.Object(id=uid)
-                for uid in self.user_filter
-            ] if self.user_filter else None
+                discord.SelectDefaultValue(
+                    id=_id,
+                    type=discord.SelectDefaultValueType.user 
+                    if _type == "user" else discord.SelectDefaultValueType.role
+                ) for _type, _id in self.filter
+            ] if self.filter is not None else None
         )
-        role_filter = ui.RoleSelect(
-            custom_id="role",
-            placeholder="Filter by role",
-            min_values=0,
-            max_values=25,
-            default_values=[
-                discord.Object(id=rid)
-                for rid in self.role_filter
-            ] if self.role_filter else None
-        )
+        filter.callback = self.filter_callback
 
-        user_filter.callback = self.filter_callback
-        role_filter.callback = self.filter_callback
-
-        container.add_item(ui.ActionRow(user_filter))
-        container.add_item(ui.ActionRow(role_filter))
+        container.add_item(ui.ActionRow(filter))
 
         if len(self.pages) > 1:
             container.add_item(ui.Separator())
@@ -178,68 +154,64 @@ class TemprolesViewUI(ui.LayoutView):
         await i.response.send_message("to be added", ephemeral=True)
 
     async def pagination_callback(self, i: discord.Interaction):
-        try:
-            custom_id = i.data["custom_id"]
-            if custom_id == "input":
-                modal = ui.Modal(title="Jump to a page")
-                text_input = ui.TextInput(
-                    label="Page Number",
-                    style=discord.TextStyle.short,
-                    placeholder=f"1-{len(self.pages)}",
-                    default=self.current_page+1,
-                    required=True,
-                    min_length=1,
-                    max_length=len(str(len(self.pages)))
-                )
-                modal.add_item(text_input)
+        custom_id = i.data.get("custom_id")
+        if custom_id is None:
+            return
+        if custom_id == "input":
+            modal = ui.Modal(title="Jump to a page")
+            text_input = ui.TextInput(
+                label="Page Number",
+                style=discord.TextStyle.short,
+                placeholder=f"1-{len(self.pages)}",
+                default=self.current_page+1,
+                required=True,
+                min_length=1,
+                max_length=len(str(len(self.pages)))
+            )
+            modal.add_item(text_input)
 
-                async def paginate_modal_callback(i: discord.Interaction):
-                    try:
-                        page_input = int(text_input.value)-1
-                        if page_input > len(self.pages):
-                            await i.response.send_message(f"Page number must not be more than page count.", ephemeral=True)
-                            return
-                        if page_input <= 0:
-                            await i.response.send_message(f"Page number must not be below 0.", ephemeral=True)
-                            return
-                        
-                        self.current_page = page_input-1
-                        await self.render_current_page()
-                        await i.response.edit_message(view=self)
-                    except ValueError:
-                        await i.response.send_message("Please enter a valid page number.", ephemeral=True)
+            async def paginate_modal_callback(i: discord.Interaction):
+                try:
+                    page_input = int(text_input.value)-1
+                    if page_input > len(self.pages):
+                        await i.response.send_message(f"Page number must not be more than page count.", ephemeral=True)
+                        return
+                    if page_input <= 0:
+                        await i.response.send_message(f"Page number must not be below 0.", ephemeral=True)
+                        return
+                    
+                    self.current_page = page_input-1
+                    self.render_current_page()
+                    await i.response.edit_message(view=self)
+                except ValueError:
+                    await i.response.send_message("Please enter a valid page number.", ephemeral=True)
 
-                modal.callback = paginate_modal_callback
-
-            else:
-                self.current_page += int(custom_id)
-                self.render_current_page()
-                await i.response.edit_message(view=self)
-
-        except KeyError:
-            pass
+            modal.callback = paginate_modal_callback
+        else:
+            self.current_page += int(custom_id)
+            self.render_current_page()
+            await i.response.edit_message(view=self)
 
     async def filter_callback(self, i: discord.Interaction):
-        try:
-            filter_select = i.data["custom_id"]
-            values = [int(value) for value in i.data["values"]]
+        values = i.data.get("values", [])
+        resolved = i.data.get("resolved", {})
 
-            if filter_select == "user":
-                self.user_filter = values if len(values) > 0 else None
-            elif filter_select == "role":
-                self.role_filter = values if len(values) > 0 else None
-            else:
-                await i.response.send_message("Unknown filter", ephemeral=True)
-                return
+        selected = []
 
-            self.pages.clear()
-            self.current_page = 0
-            self.build()
+        for value in values:
+            _id = int(value)
+            if value in resolved.get("members", {}):
+                selected.append(("user", _id))
+            elif value in resolved.get("roles", {}):
+                selected.append(("role", _id))
 
-            await i.response.edit_message(view=self)
-            
-        except KeyError:
-            pass
+        self.filter = selected or None
+
+        self.pages.clear()
+        self.current_page = 0
+        self.build()
+
+        await i.response.edit_message(view=self)
         
 
 class GuildRoleRemoverQueue:
