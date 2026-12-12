@@ -1,2 +1,3 @@
 # --- Bot Emojis ---
+EDIT_EMOJI = "<:edit:1581198344972402808>"
 FOLLOWUP_EMOJI = "<:followup:1581003165954744340>"
