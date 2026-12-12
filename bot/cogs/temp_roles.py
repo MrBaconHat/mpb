@@ -328,19 +328,19 @@ class TemprolesManageUI(ui.LayoutView):
             return False
         return True
 
-    @ui.Button(custom_id="extend")
+    @ui.button(custom_id="extend")
     async def extend_btn_callback(self, i: discord.Interaction, btn: ui.Button):
         await i.response.send_message("Extend duration clicked", ephemeral=True)
 
-    @ui.Button(custom_id="replace")
+    @ui.button(custom_id="replace")
     async def replace_btn_callback(self, i: discord.Interaction, btn: ui.Button):
         await i.response.send_message("Replace duration clicked", ephemeral=True)
 
-    @ui.Button(custom_id="remove")
+    @ui.button(custom_id="remove")
     async def remove_btn_callback(self, i: discord.Interaction, btn: ui.Button):
         await i.response.send_message("Remove temporary role clicked", ephemeral=True)
 
-    @ui.Button(custom_id="permanent")
+    @ui.button(custom_id="permanent")
     async def permanent_btn_callback(self, i: discord.Interaction, btn: ui.Button):
         await i.response.send_message("Make permanent clicked", ephemeral=True)
 
