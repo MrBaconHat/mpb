@@ -24,6 +24,8 @@ class TemprolesViewUI(ui.LayoutView):
         self.module = module
         self.temproles = temproles
 
+        self.original_msg: discord.Message | None = None
+
         self.pages: list[list[dict]] = []
         self.current_page = 0
         self.PER_PAGE = 5
@@ -160,6 +162,14 @@ class TemprolesViewUI(ui.LayoutView):
 
         self.add_item(container)
 
+    async def refresh(self):
+        if self.original_msg is not None:
+            self.pages.clear()
+            self.build_pages()
+            self.current_page = len(self.pages)-1
+            self.render_current_page()
+            await self.original_msg.edit(view=self)
+
     async def manage_btn_callback(self, i: discord.Interaction):
         custom_id = i.data.get("custom_id")
         if custom_id is None:
@@ -173,6 +183,7 @@ class TemprolesViewUI(ui.LayoutView):
             bot=self.bot,
             guild=self.guild,
             module=self.module,
+            parent_view=self,
             member_id=member_id,
             role_id=role_id,
             expiry=next(
@@ -259,12 +270,13 @@ class TemprolesViewUI(ui.LayoutView):
 
 
 class TemprolesManageUI(ui.LayoutView):
-    def __init__(self, bot: commands.Bot, guild: int, module, member_id: int, role_id: int, expiry: int):
+    def __init__(self, bot: commands.Bot, guild: int, module: TempRoles, parent_view: TemprolesViewUI, member_id: int, role_id: int, expiry: int):
         super().__init__()
 
         self.bot = bot
         self.guild = guild
         self.module = module
+        self.parent_view: TemprolesViewUI = parent_view
         self.member_id = member_id
         self.role_id = role_id
         self.expiry = expiry
@@ -291,37 +303,43 @@ class TemprolesManageUI(ui.LayoutView):
         container.add_item(ui.Separator(spacing=discord.SeparatorSpacing.large))
         container.add_item(ui.TextDisplay("### Actions"))
 
-        extend_btn = ui.Button(
+        self.extend_btn = ui.Button(
             label="Extend Duration",
             style=discord.ButtonStyle.gray,
             custom_id="extend"
         )
-        extend_btn.callback = self.extend_btn_callback
+        self.extend_btn.callback = self.extend_btn_callback
 
-        replace_btn = ui.Button(
+        self.replace_btn = ui.Button(
             label="Replace Duration",
             style=discord.ButtonStyle.gray,
             custom_id="replace"
         )
-        replace_btn.callback = self.replace_btn_callback
+        self.replace_btn.callback = self.replace_btn_callback
 
-        remove_btn = ui.Button(
+        self.remove_btn = ui.Button(
             label="Remove Temporary Role",
             style=discord.ButtonStyle.red,
             custom_id="remove"
         )
-        remove_btn.callback = self.remove_btn_callback
+        self.remove_btn.callback = self.remove_btn_callback
 
-        permanent_btn = ui.Button(
+        self.permanent_btn = ui.Button(
             label="Make Permanent",
             style=discord.ButtonStyle.green,
             custom_id="permanent"
         )
-        permanent_btn.callback = self.permanent_btn_callback
+        self.permanent_btn.callback = self.permanent_btn_callback
 
-        container.add_item(ui.ActionRow(extend_btn, replace_btn, remove_btn, permanent_btn))
+        container.add_item(ui.ActionRow(self.extend_btn, self.replace_btn, self.remove_btn, self.permanent_btn))
 
         self.add_item(container)
+
+    def disable_all_buttons(self):
+        self.extend_btn.disabled = True
+        self.replace_btn.disabled = True
+        self.remove_btn.disabled = True
+        self.permanent_btn.disabled = True
 
     async def interaction_check(self, i: discord.Interaction):
         if not i.user.guild_permissions.manage_roles:
@@ -339,10 +357,30 @@ class TemprolesManageUI(ui.LayoutView):
         await i.response.send_message("Replace duration clicked", ephemeral=True)
 
     async def remove_btn_callback(self, i: discord.Interaction, btn: ui.Button):
-        await i.response.send_message("Remove temporary role clicked", ephemeral=True)
+        await self.module.delete_state(
+                self.guild,
+                where={'member_id': self.member_id, 'role_id': self.role_id}
+            )
+        new_temproles = [
+            r for r in self.parent_view.temproles
+            if not (r["member_id"] == self.member_id and r["role_id"] == self.role_id)
+        ]
+        self.parent_view.temproles = new_temproles
+        self.disable_all_buttons()
+        await self.parent_view.refresh()
 
     async def permanent_btn_callback(self, i: discord.Interaction, btn: ui.Button):
-        await i.response.send_message("Make permanent clicked", ephemeral=True)
+        await self.module.delete_state(
+            self.guild,
+            where={'member_id': self.member_id, 'role_id': self.role_id}
+        )
+        new_temproles = [
+            r for r in self.parent_view.temproles
+            if not (r["member_id"] == self.member_id and r["role_id"] == self.role_id)
+        ]
+        self.parent_view.temproles = new_temproles
+        self.disable_all_buttons()
+        await self.parent_view.refresh()
 
 
 class GuildRoleRemoverQueue:
@@ -775,6 +813,7 @@ class TempRoles(Module):
             temproles=temproles
         )
         await i.response.send_message(view=view, ephemeral=True)
+        view.original_msg = await i.original_response()
 
     @commands.Cog.listener()
     async def on_guild_member_update(self, before, after):
