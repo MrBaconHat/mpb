@@ -452,13 +452,10 @@ class GuildRoleRemoverQueue:
 
     async def stop(self):
         if self.task is not None and not self.task.done():
-            self.task.cancel()
-
             task = self.task
             self.task = None
 
-            if not task.done():
-                task.cancel()
+            task.cancel()
 
             try:
                 await task
@@ -466,6 +463,8 @@ class GuildRoleRemoverQueue:
                 pass
 
     async def queue_item(self, member: discord.Member, role: discord.Role):
+        if self.task.cancelling() or self.task.done():
+            raise RuntimeError("Queue is not running")
         await self.queue.put((member, role))
         self.queued_items.add((member.id, role.id))
 
@@ -608,7 +607,6 @@ class TempRoles(Module):
             except discord.HTTPException:
                 continue
 
-
             task = self.guild_queues.get(guild_id)
             if task is None:
                 task = GuildRoleRemoverQueue(
@@ -640,7 +638,18 @@ class TempRoles(Module):
                 print(f"[BOT][TEMPROLES][ERROR]: {e}")
                 continue
 
-            await task.queue_item(member, role)
+            try:
+                await task.queue_item(member, role)
+            except RuntimeError:
+                task = GuildRoleRemoverQueue(
+                    module=self,
+                    bot=self.bot,
+                    guild=guild,
+                    timeout_callback=self.on_queue_timeout
+                )
+                await task.start()
+                self.guild_queues[guild_id] = task
+                await task.queue_item(member, role)
 
 
     @commands.Cog.listener()
