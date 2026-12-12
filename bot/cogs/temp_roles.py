@@ -350,13 +350,13 @@ class TemprolesManageUI(ui.LayoutView):
             return False
         return True
 
-    async def extend_btn_callback(self, i: discord.Interaction, btn: ui.Button):
+    async def extend_btn_callback(self, i: discord.Interaction):
         await i.response.send_message("Extend duration clicked", ephemeral=True)
 
-    async def replace_btn_callback(self, i: discord.Interaction, btn: ui.Button):
+    async def replace_btn_callback(self, i: discord.Interaction):
         await i.response.send_message("Replace duration clicked", ephemeral=True)
 
-    async def remove_btn_callback(self, i: discord.Interaction, btn: ui.Button):
+    async def remove_btn_callback(self, i: discord.Interaction):
         guild = i.guild
         try:
             member = guild.get_member(self.member_id) or await guild.fetch_member(self.member_id)
@@ -410,7 +410,7 @@ class TemprolesManageUI(ui.LayoutView):
 
         await i.response.edit_message(view=self)
 
-    async def permanent_btn_callback(self, i: discord.Interaction, btn: ui.Button):
+    async def permanent_btn_callback(self, i: discord.Interaction):
         await self.module.delete_state(
             self.guild,
             where={'member_id': self.member_id, 'role_id': self.role_id}
