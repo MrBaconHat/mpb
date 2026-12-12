@@ -161,7 +161,27 @@ class TemprolesViewUI(ui.LayoutView):
         self.add_item(container)
 
     async def manage_btn_callback(self, i: discord.Interaction):
-        await i.response.send_message("to be added", ephemeral=True)
+        custom_id = i.data.get("custom_id")
+        if custom_id is None:
+            return
+        split = custom_id.split(":")
+
+        member_id = int(split[2])
+        role_id = int(split[3])
+
+        view = TemprolesManageUI(
+            bot=self.bot,
+            guild=self.guild,
+            module=self.module,
+            member_id=member_id,
+            role_id=role_id,
+            expiry=next(
+                r["expiry"]
+                for r in self.temproles
+                if r["member_id"] == member_id and r["role_id"] == role_id
+            )
+        )
+        await i.response.send_message(view=view, ephemeral=True)
 
     async def pagination_callback(self, i: discord.Interaction):
         custom_id = i.data.get("custom_id")
@@ -227,7 +247,86 @@ class TemprolesViewUI(ui.LayoutView):
         self.build()
 
         await i.response.edit_message(view=self)
-        
+
+
+class TemprolesManageUI(ui.LayoutView):
+    def __init__(self, bot: commands.Bot, guild: int, module, member_id: int, role_id: int, expiry: int):
+        super().__init__()
+
+        self.bot = bot
+        self.guild = guild
+        self.module = module
+        self.member_id = member_id
+        self.role_id = role_id
+        self.expiry = expiry
+
+        self.build()
+
+    def build(self):
+        container = ui.Container()
+        header = ui.TextDisplay(
+            f"## ⚙️ Manage Temporary Role"
+        )
+        container.add_item(header)
+
+        container.add_item(ui.Separator(spacing=discord.SeparatorSpacing.large))
+        container.add_item(ui.TextDisplay("### Temporary Role Details"))
+
+        container.add_item(
+            ui.TextDisplay(
+                (
+                    f"-# <@{self.member_id}>\n"
+                    f"-# {FOLLOWUP_EMOJI}🏷️ <@&{self.role_id}>\n"
+                    f"-# {FOLLOWUP_EMOJI}⏳ <t:{self.expiry}:R>"
+                )
+            )
+        )
+
+        container.add_item(ui.Separator(spacing=discord.SeparatorSpacing.large))
+        container.add_item(ui.TextDisplay("### Actions"))
+
+        extend_btn = ui.Button(
+            label="Extend Duration",
+            style=discord.ButtonStyle.gray,
+            custom_id="extend"
+        )
+        replace_btn = ui.Button(
+            label="Replace Duration",
+            style=discord.ButtonStyle.gray,
+            custom_id="replace"
+        )
+        remove_btn = ui.Button(
+            label="Remove Temporary Role",
+            style=discord.ButtonStyle.red,
+            custom_id="remove"
+        )
+        permanent_btn = ui.Button(
+            label="Make Permanent",
+            style=discord.ButtonStyle.green,
+            custom_id="permanent"
+        )
+
+        container.add_item(ui.ActionRow(extend_btn, replace_btn, remove_btn, permanent_btn))
+
+        self.add_item(container)
+
+
+    @ui.Button(custom_id="extend")
+    async def extend_btn_callback(self, i: discord.Interaction, btn: ui.Button):
+        await i.response.send_message("Extend duration clicked", ephemeral=True)
+
+    @ui.Button(custom_id="replace")
+    async def replace_btn_callback(self, i: discord.Interaction, btn: ui.Button):
+        await i.response.send_message("Replace duration clicked", ephemeral=True)
+
+    @ui.Button(custom_id="remove")
+    async def remove_btn_callback(self, i: discord.Interaction, btn: ui.Button):
+        await i.response.send_message("Remove temporary role clicked", ephemeral=True)
+
+    @ui.Button(custom_id="permanent")
+    async def permanent_btn_callback(self, i: discord.Interaction, btn: ui.Button):
+        await i.response.send_message("Make permanent clicked", ephemeral=True)
+
 
 class GuildRoleRemoverQueue:
     def __init__(
