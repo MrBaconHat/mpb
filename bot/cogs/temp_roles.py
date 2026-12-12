@@ -248,6 +248,15 @@ class TemprolesViewUI(ui.LayoutView):
 
         await i.response.edit_message(view=self)
 
+    async def interaction_check(self, i: discord.Interaction):
+        if not i.user.guild_permissions(manage_roles=True):
+            await i.response.send_message(
+                "You don't have permission to manage roles.",
+                ephemeral=True
+            )
+            return False
+        return True
+
 
 class TemprolesManageUI(ui.LayoutView):
     def __init__(self, bot: commands.Bot, guild: int, module, member_id: int, role_id: int, expiry: int):
@@ -310,6 +319,14 @@ class TemprolesManageUI(ui.LayoutView):
 
         self.add_item(container)
 
+    async def interaction_check(self, i: discord.Interaction):
+        if not i.user.guild_permissions(manage_roles=True):
+            await i.response.send_message(
+                "You don't have permission to manage roles.",
+                ephemeral=True
+            )
+            return False
+        return True
 
     @ui.Button(custom_id="extend")
     async def extend_btn_callback(self, i: discord.Interaction, btn: ui.Button):
