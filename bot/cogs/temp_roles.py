@@ -12,7 +12,7 @@ from discord import app_commands, ui
 from discord.ext import commands, tasks
 
 from bot.core.module import Module
-from bot.constants import FOLLOWUP_EMOJI
+from bot.constants import FOLLOWUP_EMOJI, EDIT_EMOJI
 
 
 class TemprolesViewUI(ui.LayoutView):
@@ -64,8 +64,7 @@ class TemprolesViewUI(ui.LayoutView):
 
     def build_role_slot(self, member_id: int, role_id: int, expiry: int) -> ui.Section:
         manage_btn = ui.Button(
-            label="Manage",
-            emoji="⚙️",
+            emoji=EDIT_EMOJI,
             style=discord.ButtonStyle.gray,
             custom_id=f"tr:manage:{member_id}:{role_id}"
         )
