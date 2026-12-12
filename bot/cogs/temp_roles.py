@@ -85,8 +85,7 @@ class TemprolesViewUI(ui.LayoutView):
 
         container = ui.Container()
         header = ui.TextDisplay(
-            f"## ⏱️ Active Temporary Roles\n"
-            f"-# Showing {len(self.pages[self.current_page]) if self.pages else 0} of {len(self.temproles)} • Page {self.current_page+1}/{len(self.pages)}"
+            f"## ⏱️ Active Temporary Roles"
         )
         container.add_item(header)
 
@@ -127,6 +126,12 @@ class TemprolesViewUI(ui.LayoutView):
 
         if len(self.pages) > 1:
             container.add_item(ui.Separator(spacing=discord.SeparatorSpacing.large))
+
+            container.add_item(
+                ui.TextDisplay(
+                    f"-# Showing {len(self.pages[self.current_page]) if self.pages else 0} of {len(self.temproles)} • Page {self.current_page+1}/{len(self.pages)}"
+                )
+            )
 
             prev_btn = ui.Button(
                 emoji="◀️",
