@@ -299,21 +299,28 @@ class TemprolesManageUI(ui.LayoutView):
             style=discord.ButtonStyle.gray,
             custom_id="extend"
         )
+        extend_btn.callback = self.extend_btn_callback
+
         replace_btn = ui.Button(
             label="Replace Duration",
             style=discord.ButtonStyle.gray,
             custom_id="replace"
         )
+        replace_btn.callback = self.replace_btn_callback
+
         remove_btn = ui.Button(
             label="Remove Temporary Role",
             style=discord.ButtonStyle.red,
             custom_id="remove"
         )
+        remove_btn.callback = self.remove_btn_callback
+
         permanent_btn = ui.Button(
             label="Make Permanent",
             style=discord.ButtonStyle.green,
             custom_id="permanent"
         )
+        permanent_btn.callback = self.permanent_btn_callback
 
         container.add_item(ui.ActionRow(extend_btn, replace_btn, remove_btn, permanent_btn))
 
@@ -328,19 +335,15 @@ class TemprolesManageUI(ui.LayoutView):
             return False
         return True
 
-    @ui.button(custom_id="extend")
     async def extend_btn_callback(self, i: discord.Interaction, btn: ui.Button):
         await i.response.send_message("Extend duration clicked", ephemeral=True)
 
-    @ui.button(custom_id="replace")
     async def replace_btn_callback(self, i: discord.Interaction, btn: ui.Button):
         await i.response.send_message("Replace duration clicked", ephemeral=True)
 
-    @ui.button(custom_id="remove")
     async def remove_btn_callback(self, i: discord.Interaction, btn: ui.Button):
         await i.response.send_message("Remove temporary role clicked", ephemeral=True)
 
-    @ui.button(custom_id="permanent")
     async def permanent_btn_callback(self, i: discord.Interaction, btn: ui.Button):
         await i.response.send_message("Make permanent clicked", ephemeral=True)
 
