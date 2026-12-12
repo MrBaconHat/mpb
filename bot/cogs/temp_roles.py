@@ -581,7 +581,6 @@ class TempRoles(Module):
             """,
             (now, now - self.PROCESSING_LIMIT_UNIX)
         )
-        print([dict(row) for row in raw_expired_roles])
 
         for row in raw_expired_roles:
             guild_id = row["guild_id"]
