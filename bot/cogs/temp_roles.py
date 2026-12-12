@@ -269,9 +269,6 @@ class TemprolesManageUI(ui.LayoutView):
         self.role_id = role_id
         self.expiry = expiry
 
-        self.build()
-
-    def build(self):
         container = ui.Container()
         header = ui.TextDisplay(
             f"## ⚙️ Manage Temporary Role"
