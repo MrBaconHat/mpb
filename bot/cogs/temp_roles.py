@@ -249,7 +249,7 @@ class TemprolesViewUI(ui.LayoutView):
         await i.response.edit_message(view=self)
 
     async def interaction_check(self, i: discord.Interaction):
-        if not i.user.guild_permissions(manage_roles=True):
+        if not i.user.guild_permissions.manage_roles:
             await i.response.send_message(
                 "You don't have permission to manage roles.",
                 ephemeral=True
@@ -320,7 +320,7 @@ class TemprolesManageUI(ui.LayoutView):
         self.add_item(container)
 
     async def interaction_check(self, i: discord.Interaction):
-        if not i.user.guild_permissions(manage_roles=True):
+        if not i.user.guild_permissions.manage_roles:
             await i.response.send_message(
                 "You don't have permission to manage roles.",
                 ephemeral=True
