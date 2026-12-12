@@ -357,6 +357,45 @@ class TemprolesManageUI(ui.LayoutView):
         await i.response.send_message("Replace duration clicked", ephemeral=True)
 
     async def remove_btn_callback(self, i: discord.Interaction, btn: ui.Button):
+        guild = i.guild
+        try:
+            member = guild.get_member(self.member_id) or await guild.fetch_member(self.member_id)
+            role = guild.get_role(self.role_id) or await guild.fetch_role(self.role_id)
+        except (discord.NotFound, discord.Forbidden):
+            await i.response.send_message(
+                "I could not find the member or role.\nplease ensure that the member and role still exist in the server.",
+                ephemeral=True
+            )
+            return
+        except discord.HTTPException:
+            await i.response.send_message(
+                "An error occured while trying to get the member or role\n Please try again later.",
+                ephemeral=True
+            )
+            return
+
+        if role in member.roles:
+            try:
+                await member.remove_roles(role)
+            except discord.Forbidden:
+                await i.response.send_message(
+                    "I don't have permission to remove the role from the member.",
+                    ephemeral=True
+                )
+                return
+            except discord.NotFound:
+                await i.response.send_message(
+                    "The member or role was not found\n Please ensure that the member and role still exist in the server.",
+                    ephemeral=True
+                )
+                return
+            except discord.HTTPException:
+                await i.response.send_message(
+                    "An error occurred while trying to remove the role from the member.\n Please try again later.",
+                    ephemeral=True
+                )
+                return
+
         await self.module.delete_state(
                 self.guild,
                 where={'member_id': self.member_id, 'role_id': self.role_id}
@@ -368,6 +407,8 @@ class TemprolesManageUI(ui.LayoutView):
         self.parent_view.temproles = new_temproles
         self.disable_all_buttons()
         await self.parent_view.refresh()
+
+        await i.response.edit_message(view=self)
 
     async def permanent_btn_callback(self, i: discord.Interaction, btn: ui.Button):
         await self.module.delete_state(
@@ -381,6 +422,8 @@ class TemprolesManageUI(ui.LayoutView):
         self.parent_view.temproles = new_temproles
         self.disable_all_buttons()
         await self.parent_view.refresh()
+
+        await i.response.edit_message(view=self)
 
 
 class GuildRoleRemoverQueue:
