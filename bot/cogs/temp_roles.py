@@ -166,7 +166,7 @@ class TemprolesViewUI(ui.LayoutView):
         if self.original_msg is not None:
             self.pages.clear()
             self.build_pages()
-            self.current_page = len(self.pages)-1
+            self.current_page = min(self.current_page, len(self.pages)-1) if self.pages else 0
             self.render_current_page()
             await self.original_msg.edit(view=self)
 
