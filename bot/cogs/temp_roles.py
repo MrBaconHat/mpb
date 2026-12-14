@@ -270,7 +270,7 @@ class TemprolesViewUI(ui.LayoutView):
 
 
 class TemprolesManageUI(ui.LayoutView):
-    def __init__(self, bot: commands.Bot, guild: int, module: TempRoles, parent_view: TemprolesViewUI, member_id: int, role_id: int, expiry: int):
+    def __init__(self, bot: commands.Bot, guild: int, module, parent_view: TemprolesViewUI, member_id: int, role_id: int, expiry: int):
         super().__init__()
 
         self.bot = bot
