@@ -567,18 +567,18 @@ class TempRoles(Module):
     async def temproles_task(self):
         now = int(time.time())
         raw_expired_roles = await self.bot.db.fetch(f"""
-            SELECT
-                guild_id,
-                member_id,
-                role_id,
-                expiry,
-                status,
-                processing_since
-            FROM {self.STATE_TABLE}
-            WHERE expiry < ? AND (status = 0 OR (status = 1 AND processing_since < ?))
-            LIMIT 100
+            UPDATE {self.STATE_TABLE}
+            SET status = 1, processing_since = ?
+            WHERE (guild_id, member_id, role_id) IN (
+                SELECT guild_id, member_id, role_id
+                FROM {self.STATE_TABLE}
+                WHERE expiry < ? AND (status = 0 OR (status = 1 AND processing_since < ?))
+                ORDER BY expiry ASC
+                LIMIT 100
+            )
+            RETURNING guild_id, member_id, role_id, expiry, status, processing_since
             """,
-            (now, now - self.PROCESSING_LIMIT_UNIX)
+            (now, now, now - self.PROCESSING_LIMIT_UNIX)
         )
 
         for row in raw_expired_roles:
@@ -598,10 +598,6 @@ class TempRoles(Module):
                     continue
 
             except (discord.NotFound, discord.Forbidden):
-                await self.delete_state(
-                    guild_id=guild_id,
-                    where={'member_id': member_id, 'role_id': role_id}
-                )
                 continue
 
             except discord.HTTPException:
@@ -624,18 +620,6 @@ class TempRoles(Module):
                     where={'member_id': member_id, "role_id": role_id},
                     processing_since=now
                 )
-                continue
-
-            try:
-                await self.update_state(
-                    guild_id=guild_id,
-                    where={'member_id': member_id, 'role_id': role_id},
-                    status=1,
-                    processing_since=now
-                )
-            except Exception as e:
-                # Abort after every error for now.
-                print(f"[BOT][TEMPROLES][ERROR]: {e}")
                 continue
 
             try:
