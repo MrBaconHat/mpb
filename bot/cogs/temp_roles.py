@@ -524,7 +524,7 @@ class TempRoles(Module):
             config_table="temp_roles_config",
             state_table="temp_roles_state"
         )
-        self.PROCESSING_LIMIT_UNIX = 180
+        self.PROCESSING_LIMIT = 60
         self.MAX_TEMPORARY_ROLES_DURATION = relativedelta(months=2)
 
         self.guild_queues: dict[int, GuildRoleRemoverQueue] = {}
@@ -578,7 +578,7 @@ class TempRoles(Module):
             )
             RETURNING guild_id, member_id, role_id, expiry, status, processing_since
             """,
-            (now, now, now - self.PROCESSING_LIMIT_UNIX)
+            (now, now, now - self.PROCESSING_LIMIT)
         )
 
         for row in raw_expired_roles:
