@@ -20,7 +20,7 @@ class TemprolesViewUI(ui.LayoutView):
         super().__init__()
         
         self.bot = bot
-        self.guild: discord.Guild = guild
+        self.guild = guild
         self.module = module
         self.temproles = temproles
 
