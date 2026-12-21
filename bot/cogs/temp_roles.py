@@ -11,7 +11,7 @@ import discord
 from discord import app_commands, ui
 from discord.ext import commands, tasks
 
-from bot.core.module import Module
+from bot.core.module import BaseModule
 from bot.constants import FOLLOWUP_EMOJI, EDIT_EMOJI
 
 
@@ -514,7 +514,7 @@ class GuildRoleRemoverQueue:
                 self.queue.task_done()
 
 
-class TempRoles(Module):
+class TempRoles(BaseModule):
     def __init__(self, bot: commands.Bot):
         super().__init__(
             bot=bot,

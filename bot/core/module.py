@@ -6,7 +6,7 @@ from discord import ui
 from discord.ext import commands
 
 
-class Module(commands.Cog):
+class BaseModule(commands.Cog):
     def __init__(
         self,
         bot: commands.Bot,

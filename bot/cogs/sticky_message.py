@@ -9,7 +9,7 @@ import discord
 from discord import ui
 from discord.ext import commands
 
-from bot.core.module import Module
+from bot.core.module import BaseModule
 
 
 class ConfigMenu(ui.LayoutView):
@@ -340,7 +340,7 @@ class ConfigMenu(ui.LayoutView):
         await interaction.response.send_modal(modal)
 
 
-class StickyMessage(Module):
+class StickyMessage(BaseModule):
     def __init__(self, bot: commands.Bot):
         self.bot = bot
         self.db = bot.db

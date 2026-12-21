@@ -6,7 +6,7 @@ import discord
 from discord import app_commands, ui
 from discord.ext import commands
 
-from bot.core.module import Module
+from bot.core.module import BaseModule
 
 
 class ConfigMenu(ui.LayoutView):
@@ -215,7 +215,7 @@ class RoleAssignmentCallbacks:
         )
 
 
-class RoleAssignment(Module):
+class RoleAssignment(BaseModule):
     def __init__(self, bot: commands.Bot):
         super().__init__(
             bot=bot,
