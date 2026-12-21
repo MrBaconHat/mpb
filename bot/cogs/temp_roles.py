@@ -547,6 +547,8 @@ class TempRoles(BaseModule):
             ON {self.STATE_TABLE} (status, expiry)
         """)
 
+        await self.bot.db.commit()
+
     async def cog_load(self):
         await self.initialize()
 
