@@ -16,7 +16,12 @@ from bot.core.database import Database
 class MyBot(commands.Bot):
     def __init__(self):
         
-        intents = discord.Intents.all()
+        intents = discord.Intents.default()
+
+        intents.message_content = True
+        intents.members = True
+        intents.guilds = True
+        intents.guild_messages = True
 
         self.db = Database("data/mpb.db")
         
