@@ -320,7 +320,7 @@ class RoleAssignment(Module):
 
     @commands.Cog.listener()
     async def on_guild_channel_delete(self, channel):
-        await self.db.delete_config(
+        await self.delete_config(
             channel.guild.id,
             where={"channel_id": channel.id}
         )
