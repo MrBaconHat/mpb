@@ -5,6 +5,8 @@ from discord import ui, app_commands
 from discord.ext import commands
 
 from bot.core.module import Module
+from bot.utils.views import toggle_btn
+
 from bot.constants import TOGGLE_ON, TOGGLE_OFF
 
 
@@ -101,15 +103,14 @@ class ModuleView(ui.LayoutView):
         config = self.modules.get(module.INTERNAL_NAME, {})
         
         is_enabled = config.get("is_enabled", False)
-        module_toggle_button = ui.Button(
-            emoji=TOGGLE_OFF if not is_enabled else TOGGLE_ON,
-            custom_id=f"toggle:{module.INTERNAL_NAME}"
-        )
-        module_toggle_button.callback = self.toggle_button_callback
 
         toggle_section = ui.Section(
             f"### {module.MODULE_NAME}\n-# {getattr(module, 'MODULE_DESCRIPTION', 'No description')}",
-            accessory=module_toggle_button
+            accessory=toggle_btn(
+                toggle=is_enabled,
+                callback=self.toggle_button_callback,
+                custom_id=f"toggle:{module.INTERNAL_NAME}"
+            )
         )
 
         return toggle_section
