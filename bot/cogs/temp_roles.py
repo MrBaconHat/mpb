@@ -2,7 +2,6 @@ import asyncio
 import aiosqlite
 import time
 import re
-from copy import deepcopy
 
 from datetime import datetime, timezone, timedelta
 from dateutil.relativedelta import relativedelta
@@ -50,7 +49,7 @@ class TemprolesViewUI(ui.LayoutView):
     def build_pages(self):
         temproles = list(filter(
             self._filter,
-            deepcopy(self.temproles)
+            self.temproles
         ))
         for i in range(0, len(temproles), self.PER_PAGE):
             page = []
