@@ -58,6 +58,10 @@ class MyBot(commands.Bot):
             f"Successfully logged in as: {self.user.name} ({self.user.id})"
         )
 
+    async def close(self):
+        await self.db.close()
+        await super().close()
+
     async def start_bot(self):
         discord.utils.setup_logging(root=True)
         
