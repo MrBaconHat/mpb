@@ -16,7 +16,7 @@ class ConfigMenu(ui.LayoutView):
     def __init__(
         self,
         guild_id: int,
-        module: Module,
+        module: BaseModule,
         parent_view
     ):
         self.guild_id = guild_id 

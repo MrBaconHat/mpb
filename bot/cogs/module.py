@@ -4,7 +4,7 @@ import discord
 from discord import ui, app_commands
 from discord.ext import commands
 
-from bot.core.module import Module
+from bot.core.module import BaseModule
 from bot.utils.views import toggle_btn
 
 from bot.constants import TOGGLE_ON, TOGGLE_OFF
@@ -99,7 +99,7 @@ class ModuleView(ui.LayoutView):
         
         return select
 
-    def build_toggle_button(self, module: Module):
+    def build_toggle_button(self, module: BaseModule):
         config = self.modules.get(module.INTERNAL_NAME, {})
         
         is_enabled = config.get("is_enabled", False)

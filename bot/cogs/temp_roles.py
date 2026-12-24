@@ -428,7 +428,7 @@ class TemprolesManageUI(ui.LayoutView):
 class GuildRoleRemoverQueue:
     def __init__(
         self,
-        module: Module,
+        module: BaseModule,
         bot: commands.Bot, 
         guild: discord.Guild,
         timeout_callback
