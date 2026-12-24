@@ -64,8 +64,10 @@ class MyBot(commands.Bot):
         )
 
     async def close(self):
-        await self.db.close()
-        await super().close()
+        try:
+            await super().close()
+        finally:
+            await self.db.close()
 
     async def start_bot(self):
         discord.utils.setup_logging(root=True)
