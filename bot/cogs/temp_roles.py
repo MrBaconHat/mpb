@@ -581,6 +581,8 @@ class TempRoles(BaseModule):
             """,
             (now, now, now - self.PROCESSING_LIMIT)
         )
+        if row and len(row) > 0:
+            await self.bot.db.commit()
 
         for row in raw_expired_roles:
             guild_id = row["guild_id"]
